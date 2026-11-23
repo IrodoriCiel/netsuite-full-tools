@@ -1,16 +1,35 @@
 (function () {
     'use strict';
-    if (window.NSFT_Herramientas) window.NSFT_Herramientas.vigila('#nsft-export-search-modal', 'exportsearch');
+    if (window.NSFT_Herramientas) {
+        window.NSFT_Herramientas.vigila('#nsft-export-search-modal', 'exportsearch', { contextoEl: '.nsft-export-search-ctx' });
+        window.NSFT_Herramientas.vigila('#nsft-es-pk > .nsft-es-pk', 'exportsearch', { filas: '.nsft-es-pk-row' });
+    }
 
     const STORAGE_KEY = 'enableExportSearch';
     const NSFT_THEME_KEY = 'nsftTheme';
 
-    if (!/\/app\/common\/search\/search\.nl/i.test(window.location.pathname)) return;
+    try {
+        if (window.NSFT_RecordButtons && NSFT_RecordButtons.isHeaderlessPage
+            && NSFT_RecordButtons.isHeaderlessPage()) return;
+    } catch (e) { }
+    const SEARCH_PAGE_RE = /\/app\/common\/search\/search\.nl/i;
+    const esPaginaDeBusqueda = () => SEARCH_PAGE_RE.test(window.location.pathname);
+    const idDeLaPagina = () => (esPaginaDeBusqueda() ? (new URLSearchParams(window.location.search).get('id') || '') : '');
+
+    let _target = { id: '', name: '' };
+
+    function nombreDeLaPagina() {
+        try {
+            const el = document.querySelector('input[name="searchtitle"]');
+            if (el && el.value) return el.value.trim();
+            return String(document.title || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+        } catch (e) { return ''; }
+    }
 
     let lastMaximizedLeft = '10px';
     let lastMaximizedTop = '10px';
     let fetcherState = 'none';
-    let pendingInit = null;
+    const _pendientes = [];
     let _nsftTheme = 'light';
     const WITH_LABELS_KEY = 'nsftExportSearchWithLabels';
     let _withLabels = false;
@@ -84,24 +103,17 @@
             });
         }
 
-        window.addEventListener('nsft-show-export-search', () => {
+        window.addEventListener('nsft-show-export-search', (ev) => {
             if (window.NSFT_ShortcutCoach) window.NSFT_ShortcutCoach.hint('export_search');
-            const modal = document.getElementById('nsft-export-search-modal');
-            if (!modal) {
-                initModal();
-            } else {
-                modal.style.display = 'flex';
-                modal.dataset.state = 'maximised';
-                modal.style.top = lastMaximizedTop;
-                modal.style.left = lastMaximizedLeft;
-                modal.style.right = 'auto';
-                modal.style.bottom = 'auto';
-                updateTitleState();
-                bringToFront();
-                modal.focus();
-                runExport();
+            const d = (ev && ev.detail) || {};
+            if (d.id) { exportar(String(d.id), d.name || ''); return; }
+            if (!idDeLaPagina()) {
+                if (_pk) cerrarSelector(); else abrirSelector();
+                return;
             }
+            exportar(idDeLaPagina(), nombreDeLaPagina());
         });
+        window.addEventListener('nsft-show-export-search-picker', () => abrirSelector());
 
         window.addEventListener('nsft-layout-update', () => {
             const modal = document.getElementById('nsft-export-search-modal');
@@ -117,8 +129,217 @@
                 renderError(event.data.payload);
             } else if (event.data.type === 'nsft-export-search-executed') {
                 showExecutionToast(event.data.payload || {});
+            } else if (event.data.type === 'nsft-export-search-list-result') {
+                recibeLista(event.data.payload || {});
             }
         });
+    }
+
+    function exportar(id, name) {
+        _target = { id: id || '', name: name || '' };
+        const modal = document.getElementById('nsft-export-search-modal');
+        if (!modal) {
+            initModal();
+            return;
+        }
+        modal.style.display = 'flex';
+        modal.dataset.state = 'maximised';
+        modal.style.top = lastMaximizedTop;
+        modal.style.left = lastMaximizedLeft;
+        modal.style.right = 'auto';
+        modal.style.bottom = 'auto';
+        updateTitleState();
+        bringToFront();
+        modal.focus();
+        runExport();
+    }
+
+    let _pk = null;
+    let _pkFilas = null;
+    let _pkVis = [];
+    let _pkSel = '';
+    let _pkTerm = '';
+    let _pkEstado = 'cargando';
+    let _pkError = '';
+    let _pkReq = '';
+
+    const pkT = (k, f, subs) => { try { return chrome.i18n.getMessage(k, subs) || f; } catch (e) { return f; } };
+    const pkTema = () => (_nsftTheme === 'dark' ? 'dark' : 'light');
+
+    function abrirSelector() {
+        if (_pk) { const q = _pk.querySelector('.nsft-es-pk-q'); if (q) q.focus(); return; }
+        const titulo = pkT('es_pick_title', 'Export a saved search');
+        const clear = pkT('sql_find_clear', 'Clear search');
+        const H = window.NSFT_Herramientas;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+        <div id="nsft-es-pk" class="nsft-modal-backdrop" data-theme="${pkTema()}">
+        <div class="nsft-modal nsft-modal--dialog nsft-es-pk nsft-paleta" data-nsft-ui data-theme="${pkTema()}"
+             tabindex="-1" role="dialog" aria-modal="true" aria-label="${escapeHtml(titulo)}">
+            <div class="nsft-es-pk-bar nsft-paleta-barra">
+                <input type="text" class="nsft-es-pk-q nsft-paleta-input" spellcheck="false" autocomplete="off" aria-label="${escapeHtml(titulo)}">
+                <button type="button" class="nsft-es-pk-clear" title="${escapeHtml(clear)}" aria-label="${escapeHtml(clear)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="nsft-es-pk-results" role="listbox"></div>
+            <div class="nsft-es-pk-pie nsft-paleta-pie">
+                <span class="nsft-paleta-cuenta"></span>
+                <span class="nsft-es-pk-spacer"></span>
+                ${H && H.teclas ? H.teclas([['↑↓', pkT('tmm_k_nav', 'navigate')], ['↵', pkT('es_pick_k_export', 'export')], ['Esc', pkT('pal_k_clear_close', 'clear or close')]]) : ''}
+            </div>
+        </div>
+        </div>`;
+        _pk = wrap.firstElementChild;
+        document.body.appendChild(_pk);
+        const q = _pk.querySelector('.nsft-es-pk-q');
+        q.placeholder = pkT('es_pick_ph', 'Search your saved searches by name, ID or type…');
+        if (_pkTerm) {
+            q.value = _pkTerm;
+            _pk.querySelector('.nsft-es-pk-bar').classList.add('has-query');
+        }
+        conectarSelector();
+        if (_pkFilas) { _pkEstado = 'listo'; filtrarSelector(); } else { _pkEstado = 'cargando'; pintarSelector(); }
+        _pkReq = 'es' + Date.now();
+        alFetcher({ type: 'nsft-export-search-list', reqId: _pkReq });
+        q.focus();
+        q.select();
+    }
+
+    function cerrarSelector() {
+        if (_pk && _pk.parentNode) _pk.parentNode.removeChild(_pk);
+        _pk = null;
+        _pkVis = [];
+        _pkSel = '';
+    }
+
+    function recibeLista(p) {
+        if (p.reqId && p.reqId !== _pkReq) return;
+        if (p.error) {
+            if (!_pkFilas) { _pkEstado = 'error'; _pkError = pkT('es_pick_error', 'Could not read the account\'s saved searches.') + (p.error ? ' (' + p.error + ')' : ''); }
+        } else {
+            _pkFilas = (p.rows || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+            _pkEstado = 'listo';
+        }
+        if (_pk) filtrarSelector();
+    }
+
+    function conectarSelector() {
+        const q = _pk.querySelector('.nsft-es-pk-q');
+        const barra = _pk.querySelector('.nsft-es-pk-bar');
+        const limpiar = () => {
+            q.value = '';
+            barra.classList.remove('has-query');
+            _pkTerm = '';
+            _pkSel = '';
+            filtrarSelector();
+            q.focus();
+        };
+        _pk.addEventListener('click', (e) => { if (e.target === _pk) cerrarSelector(); });
+        q.addEventListener('input', () => {
+            barra.classList.toggle('has-query', !!q.value);
+            _pkTerm = q.value.trim();
+            _pkSel = '';
+            filtrarSelector();
+        });
+        _pk.querySelector('.nsft-es-pk-clear').addEventListener('click', limpiar);
+        _pk.querySelector('.nsft-es-pk-results').addEventListener('click', (e) => {
+            const row = e.target.closest('.nsft-es-pk-row');
+            if (row) elegir(row.dataset.id);
+        });
+        _pk.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (q.value) limpiar(); else cerrarSelector();
+                return;
+            }
+            if (!_pkVis.length) return;
+            const idx = _pkVis.findIndex((f) => f.id === _pkSel);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const next = idx < 0
+                    ? (e.key === 'ArrowDown' ? 0 : _pkVis.length - 1)
+                    : Math.max(0, Math.min(_pkVis.length - 1, idx + (e.key === 'ArrowDown' ? 1 : -1)));
+                _pkSel = _pkVis[next].id;
+                pintarSelector();
+                revelarSelector();
+                return;
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                elegir(idx < 0 ? _pkVis[0].id : _pkSel);
+            }
+        });
+    }
+
+    function elegir(id) {
+        const f = (_pkFilas || []).find((r) => r.id === id);
+        if (!f) return;
+        cerrarSelector();
+        exportar(f.id, f.name);
+    }
+
+    const pkPajar = (f) => [f.name, f.scriptid, f.id, f.type, f.owner].join(' ');
+
+    function filtrarSelector() {
+        const TS = window.NSFT_TextSearch;
+        const t = _pkTerm;
+        const filas = _pkFilas || [];
+        _pkVis = !t ? filas.slice() : filas.filter((f) => (TS
+            ? TS.match(pkPajar(f), t)
+            : pkPajar(f).toLowerCase().indexOf(t.toLowerCase()) !== -1));
+        if (_pkSel && !_pkVis.some((f) => f.id === _pkSel)) _pkSel = '';
+        pintarSelector();
+    }
+
+    const PK_MAX_FILAS = 300;
+
+    function pintarSelector() {
+        if (!_pk) return;
+        const res = _pk.querySelector('.nsft-es-pk-results');
+        const H = window.NSFT_Herramientas;
+        const TS = window.NSFT_TextSearch;
+        const hl = (txt) => (TS && _pkTerm) ? TS.markHtml(String(txt || ''), _pkTerm, 'nsft-es-pk-hl') : escapeHtml(String(txt || ''));
+        if (_pkEstado === 'cargando' && !_pkFilas) {
+            res.innerHTML = '<div class="nsft-es-pk-empty">' + escapeHtml(pkT('es_pick_loading', 'Loading the account\'s saved searches…')) + '</div>';
+            return;
+        }
+        if (_pkEstado === 'error' && !_pkFilas) {
+            res.innerHTML = '<div class="nsft-es-pk-empty is-error">' + escapeHtml(_pkError) + '</div>';
+            return;
+        }
+        if (!_pkVis.length) {
+            const txt = (_pkFilas && _pkFilas.length)
+                ? pkT('es_pick_none', 'No saved search matches the search.')
+                : pkT('es_pick_empty', 'This account has no saved searches you can see.');
+            res.innerHTML = '<div class="nsft-es-pk-empty">' + (H ? H.vacio((_pkFilas && _pkFilas.length) ? 'buscar' : 'export_search', txt) : escapeHtml(txt)) + '</div>';
+            return;
+        }
+        const pagina = idDeLaPagina();
+        res.innerHTML = _pkVis.slice(0, PK_MAX_FILAS).map((f, i) => {
+            const activa = f.id === _pkSel;
+            const sub = [f.scriptid, f.owner].filter(Boolean).map(hl).join(' · ');
+            return '<div class="nsft-es-pk-row' + (activa ? ' is-active' : (i % 2 ? ' is-zebra' : '')) + '"'
+                + ' role="option" aria-selected="' + activa + '" data-id="' + escapeHtml(f.id) + '">'
+                + '<span class="nsft-es-pk-type nsft-tipo" title="' + escapeHtml(f.type) + '">' + hl(f.type || '—') + '</span>'
+                + '<span class="nsft-es-pk-main">'
+                +   '<span class="nsft-es-pk-name">' + hl(f.name || f.scriptid) + '</span>'
+                +   (sub ? '<span class="nsft-es-pk-sub">' + sub + '</span>' : '')
+                + '</span>'
+                + '<span class="nsft-es-pk-id">' + (f.id === pagina ? '<span class="nsft-es-pk-here">' + escapeHtml(pkT('es_pick_here', 'this page')) + '</span> ' : '') + '#' + hl(f.id) + '</span>'
+                + '</div>';
+        }).join('') + (_pkVis.length > PK_MAX_FILAS
+            ? '<div class="nsft-es-pk-more">' + escapeHtml(pkT('es_pick_more', 'Showing $1 of $2 — type to narrow it down.', [String(PK_MAX_FILAS), String(_pkVis.length)])) + '</div>'
+            : '');
+    }
+
+    function revelarSelector() {
+        const res = _pk && _pk.querySelector('.nsft-es-pk-results');
+        const row = res && res.querySelector('.nsft-es-pk-row.is-active');
+        if (!row) return;
+        const top = row.offsetTop;
+        const bottom = top + row.offsetHeight;
+        if (top < res.scrollTop) res.scrollTop = top;
+        else if (bottom > res.scrollTop + res.clientHeight) res.scrollTop = bottom - res.clientHeight;
     }
 
     function runExport() {
@@ -134,32 +355,64 @@
             execError: chrome.i18n.getMessage('es_console_exec_error') || 'NSFT Execution Error:'
         };
 
-        const initMsg = { type: 'nsft-export-search-init', translations };
+        pintaContexto();
+        alFetcher({ type: 'nsft-export-search-init', translations, id: _target.id || null });
+    }
 
-        if (fetcherState === 'ready') {
-            window.postMessage(initMsg, '*');
-        } else {
-            pendingInit = initMsg;
-            if (fetcherState === 'none') injectFetcher();
+    function alFetcher(msg) {
+        if (fetcherState === 'ready') { window.postMessage(msg, '*'); return; }
+        for (let i = _pendientes.length - 1; i >= 0; i--) {
+            if (_pendientes[i].type === msg.type) _pendientes.splice(i, 1);
+        }
+        _pendientes.push(msg);
+        if (fetcherState === 'none') injectFetcher();
+    }
+
+    function pintaContexto() {
+        const modal = document.getElementById('nsft-export-search-modal');
+        if (!modal) return;
+        const ctx = modal.querySelector('.nsft-export-search-ctx');
+        if (ctx) {
+            ctx.textContent = '';
+            if (_target.name) {
+                const t = document.createElement('span');
+                t.className = 'nsft-cab-txt';
+                t.textContent = _target.name;
+                ctx.appendChild(t);
+            }
+            if (_target.id) {
+                const i = document.createElement('span');
+                i.className = 'nsft-cab-id';
+                i.textContent = '#' + _target.id;
+                ctx.appendChild(i);
+            }
+        }
+        const abrir = modal.querySelector('#nsft-export-search-open');
+        if (abrir) {
+            const ajena = !!_target.id && _target.id !== idDeLaPagina();
+            abrir.hidden = !ajena;
+            if (ajena) abrir.href = '/app/common/search/search.nl?id=' + encodeURIComponent(_target.id) + '&e=T&cu=T&whence=';
         }
     }
 
     function injectFetcher() {
         fetcherState = 'injecting';
+        try {
+            if (window.NSFT_SuiteQLRest && NSFT_SuiteQLRest.ensureTransport) NSFT_SuiteQLRest.ensureTransport();
+        } catch (e) { }
         const script = document.createElement('script');
+        script.async = false;
         script.src = chrome.runtime.getURL('scripts/modules/export_search/export_search_fetcher.js');
         script.onload = function () {
             this.remove();
             fetcherState = 'ready';
-            if (pendingInit) {
-                window.postMessage(pendingInit, '*');
-                pendingInit = null;
-            }
+            while (_pendientes.length) window.postMessage(_pendientes.shift(), '*');
         };
         script.onerror = function () {
             this.remove();
             fetcherState = 'none';
-            pendingInit = null;
+            const perdidos = _pendientes.splice(0);
+            if (perdidos.some((m) => m.type === 'nsft-export-search-list')) recibeLista({ reqId: _pkReq, error: 'fetcher' });
         };
         (window.NSFT_AfterLoad ? window.NSFT_AfterLoad.append(script) : (document.head || document.documentElement).appendChild(script));
     }
@@ -467,6 +720,10 @@
         const ss2cDiv = contentDiv.querySelector('#nsft-export-search-ss2c');
 
         const info = data.info || {};
+        if (!_target.name && data.definicion && data.definicion.title) {
+            _target.name = data.definicion.title;
+            pintaContexto();
+        }
         const nameEl = contentDiv.querySelector('.nsft-export-search-info-name');
         const chipsEl = contentDiv.querySelector('.nsft-export-search-chips');
 
@@ -1033,6 +1290,8 @@
             });
         });
 
+        clickHandler('nsft-export-search-pick', () => abrirSelector());
+
         clickHandler('nsft-export-search-close', () => {
             modal.style.display = 'none';
             dispatchLayoutUpdate();
@@ -1183,7 +1442,13 @@
         <div class="nsft-modal nsft-modal--panel nsft-rec-obj-modal" id="nsft-export-search-modal" data-state="maximised" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="nsft-export-search-title">
             <div class="nsft-modal-header">
                 <span id="nsft-export-search-title" class="nsft-modal-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>${chrome.i18n.getMessage('es_title') || 'Export Search'}</span></span>
+                <span class="nsft-export-search-ctx"></span>
                 <div class="nsft-modal-tools nsft-modal-hide-min">
+                    <a id="nsft-export-search-open" class="nsft-modal-tool" target="_blank" rel="noopener" hidden
+                       title="${escapeHtml(chrome.i18n.getMessage('es_open_search_title') || 'Open the saved search to edit it, in a new tab')}"><span class="nsft-modal-tc"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span><span>${escapeHtml(chrome.i18n.getMessage('es_open_search') || 'Open search')}</span></a>
+                    <button type="button" id="nsft-export-search-pick" class="nsft-modal-tool nsft-modal-tool--icono"
+                       title="${escapeHtml(chrome.i18n.getMessage('es_pick_other') || 'Export another saved search')}"
+                       aria-label="${escapeHtml(chrome.i18n.getMessage('es_pick_other') || 'Export another saved search')}"><span class="nsft-modal-tc"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="13" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line><circle cx="18" cy="17" r="3"></circle><path d="M22 21l-1.8-1.8"></path></svg></span></button>
                 </div>
                 <span class="nsft-header-actions">
                     <span id="nsft-export-search-settings" class="nsft-modal-btn-ajustes nsft-modal-hide-min" title="${chrome.i18n.getMessage('nsft_open_settings') || 'Ajustes'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;pointer-events:none;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>

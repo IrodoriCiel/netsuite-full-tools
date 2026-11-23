@@ -673,6 +673,9 @@
   "rateStoreTitle": {
     "message": "Valorar en la Chrome Web Store"
   },
+  "rateStoreTitleFirefox": {
+    "message": "Valorar en Firefox Add-ons"
+  },
   "supportMenuTitle": {
     "message": "Apoyar el proyecto: invítame un café o valora la extensión"
   },
@@ -1405,12 +1408,6 @@
   "ghb_sub": {
     "message": "Solo se subirán los scripts que hayan cambiado desde el último respaldo."
   },
-  "ghb_guide_title": {
-    "message": "Cómo respaldar"
-  },
-  "ghb_guide_once": {
-    "message": "configúralo una sola vez"
-  },
   "ghb_step1": {
     "message": "Crea un token fine-grained en GitHub:"
   },
@@ -1521,9 +1518,6 @@
   "ghb_close": {
     "message": "Cerrar"
   },
-  "ghb_need_cfg": {
-    "message": "Completa el token y el repositorio (owner/repo)."
-  },
   "ghb_need_perm": {
     "message": "Sin permiso para conectar con GitHub. Vuelve a pulsar Respaldar y acepta el aviso de Chrome."
   },
@@ -1535,6 +1529,12 @@
   },
   "ghb_none": {
     "message": "No se encontraron scripts."
+  },
+  "ghb_group_library": {
+    "message": "Librerías"
+  },
+  "ghb_group_root": {
+    "message": "(raíz)"
   },
   "ghb_progress": {
     "message": "Subiendo $1 de $2…",
@@ -1582,6 +1582,223 @@
         "content": "$1"
       }
     }
+  },
+  "ghb_connect": {
+    "message": "Conectar con GitHub"
+  },
+  "ghb_connect_help": {
+    "message": "Inicias sesión en GitHub y eliges o creas el repositorio. Sin tokens."
+  },
+  "ghb_connected_as": {
+    "message": "Conectado como $LOGIN$",
+    "placeholders": {
+      "login": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_connected": {
+    "message": "Conectado a GitHub"
+  },
+  "ghb_disconnect": {
+    "message": "Desconectar"
+  },
+  "ghb_pat_title": {
+    "message": "O usa un token personal"
+  },
+  "ghb_pat_hint": {
+    "message": "avanzado"
+  },
+  "ghc_title": {
+    "message": "Conectar con GitHub"
+  },
+  "ghc_intro": {
+    "message": "Inicia sesión en GitHub para que el Respaldo de SuiteScripts guarde tus scripts en un repositorio tuyo. No hace falta crear ningún token."
+  },
+  "ghc_start": {
+    "message": "Empezar"
+  },
+  "ghc_code_intro": {
+    "message": "Pega este código en GitHub para autorizar a NetSuite Full Tools:"
+  },
+  "ghc_copy_open": {
+    "message": "Copiar código y abrir GitHub"
+  },
+  "ghc_waiting": {
+    "message": "Esperando a que autorices en GitHub…"
+  },
+  "ghc_not_configured": {
+    "message": "Esta versión de la extensión aún no tiene la conexión con GitHub configurada. Usa un token personal desde la ventana del Respaldo."
+  },
+  "ghc_perm_denied": {
+    "message": "Sin el permiso no se puede hablar con GitHub."
+  },
+  "ghc_err": {
+    "message": "No se pudo completar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghc_expired": {
+    "message": "El código caducó. Vuelve a empezar."
+  },
+  "ghc_denied": {
+    "message": "Se canceló la autorización en GitHub."
+  },
+  "ghb_commit_msg_one": {
+    "message": "Respaldo NSFT · $PREFIX$ · $FECHA$ · 1 archivo",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      },
+      "fecha": {
+        "content": "$2"
+      }
+    }
+  },
+  "ghb_commit_msg": {
+    "message": "Respaldo NSFT · $PREFIX$ · $FECHA$ · $N$ archivos",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      },
+      "fecha": {
+        "content": "$2"
+      },
+      "n": {
+        "content": "$3"
+      }
+    }
+  },
+  "ghb_commit_init": {
+    "message": "Inicia el repositorio de respaldos"
+  },
+  "ghb_readme": {
+    "message": "Copia de los SuiteScripts de NetSuite hecha con NetSuite Full Tools."
+  },
+  "ghb_err_empty": {
+    "message": "No se pudo preparar el repositorio vacío."
+  },
+  "ghb_repo_create": {
+    "message": "Crear uno en GitHub"
+  },
+  "ghb_repo_add": {
+    "message": "Dar acceso a otro"
+  },
+  "ghb_repo_loading": {
+    "message": "Buscando tus repositorios…"
+  },
+  "ghb_repo_pick": {
+    "message": "Elige un repositorio…"
+  },
+  "ghb_repo_none": {
+    "message": "La app aún no tiene acceso a ningún repositorio: crea uno nuevo aquí o da acceso a uno que ya tengas."
+  },
+  "ghb_need_connect": {
+    "message": "Conecta con GitHub o pega un token personal."
+  },
+  "ghb_need_repo": {
+    "message": "Elige el repositorio (owner/repo)."
+  },
+  "ghc_done": {
+    "message": "Conectado como $LOGIN$. Elige o crea el repositorio en la ventana del Respaldo.",
+    "placeholders": {
+      "login": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghc_done_anon": {
+    "message": "Conectado. Elige o crea el repositorio en la ventana del Respaldo."
+  },
+  "ghb_repo_new": {
+    "message": "Crear repositorio nuevo…"
+  },
+  "ghb_repo_new_go": {
+    "message": "Crear"
+  },
+  "ghb_repo_new_help": {
+    "message": "Privado: sólo tú, y quien invites, podréis verlo."
+  },
+  "ghb_repo_new_bad": {
+    "message": "Usa letras, números, guiones o puntos, sin espacios."
+  },
+  "ghb_repo_new_busy": {
+    "message": "Creando el repositorio…"
+  },
+  "ghb_repo_new_desc": {
+    "message": "Respaldo de SuiteScripts de NetSuite (NetSuite Full Tools)"
+  },
+  "ghb_repo_new_exists": {
+    "message": "Ya tienes un repositorio con ese nombre: elige otro."
+  },
+  "ghb_repo_new_denied": {
+    "message": "GitHub no deja crearlo desde aquí: créalo en GitHub y dale acceso a la app."
+  },
+  "ghb_repo_new_done": {
+    "message": "Creado: $REPO$",
+    "placeholders": {
+      "repo": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_new_noaccess": {
+    "message": "Se creó $REPO$, pero la app aún no tiene acceso: dáselo con «Dar acceso a otro».",
+    "placeholders": {
+      "repo": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_vis_private": {
+    "message": "Privado"
+  },
+  "ghb_repo_vis_public": {
+    "message": "Público"
+  },
+  "ghb_repo_new_public": {
+    "message": "Público: cualquiera podrá ver tus scripts."
+  },
+  "ghb_f_msg": {
+    "message": "Mensaje del commit"
+  },
+  "ghb_f_msg_opt": {
+    "message": "(opcional)"
+  },
+  "ghb_msg_ph": {
+    "message": "Si lo dejas vacío: Respaldo NSFT · $PREFIX$ · fecha · archivos",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_find": {
+    "message": "Buscar en tus repositorios…"
+  },
+  "ghb_repo_find_none": {
+    "message": "Ningún repositorio coincide."
+  },
+  "ghb_branch_other": {
+    "message": "Otra rama…"
+  },
+  "ghb_branch_new_ph": {
+    "message": "nombre-de-la-rama"
+  },
+  "ghb_branch_find": {
+    "message": "Buscar rama…"
+  },
+  "ghb_branch_find_none": {
+    "message": "Ninguna rama coincide."
+  },
+  "ghb_solo_mios": {
+    "message": "Solo los míos"
+  },
+  "ghb_solo_mios_hint": {
+    "message": "(sin SuiteBundles ni SuiteApps)"
   },
   "ghb_err_suiteql": {
     "message": "SuiteQL: $1",
@@ -13265,11 +13482,45 @@
   "sqlai_pref_mask_hint": {
     "message": "Enmascara correos, teléfonos, RFC, tarjetas y claves antes de enviarlos al proveedor."
   },
+  "sqlai_pref_writes_where": {
+    "message": "Cuenta: $CUENTA$ · $ENTORNO$",
+    "placeholders": {
+      "cuenta": {
+        "content": "$1"
+      },
+      "entorno": {
+        "content": "$2"
+      }
+    }
+  },
+  "sqlai_pref_writes_prd": {
+    "message": "los cambios tocan datos reales"
+  },
+  "sqlai_pref_writes_nocuenta": {
+    "message": "Abre una página de NetSuite para decidirlo en esa cuenta."
+  },
+  "sqlai_write_title_prd": {
+    "message": "La IA quiere modificar un registro EN PRODUCCIÓN"
+  },
+  "sqlai_write_where": {
+    "message": "en la cuenta $CUENTA$",
+    "placeholders": {
+      "cuenta": {
+        "content": "$1"
+      }
+    }
+  },
+  "sqlai_env_prd": {
+    "message": "Producción"
+  },
+  "sqlai_env_td": {
+    "message": "Test Drive"
+  },
   "sqlai_pref_writes": {
-    "message": "Permitir cambios en registros"
+    "message": "Permitir cambios en registros en esta cuenta"
   },
   "sqlai_pref_writes_hint": {
-    "message": "Apagado = solo lectura (recomendado). Encendido, cada cambio se muestra en un diálogo y no se aplica sin tu confirmación."
+    "message": "Se decide por cuenta y empieza apagado (solo lectura). En producción sólo se enciende si lo activas aquí. Cada cambio se muestra en un diálogo y no se aplica sin tu confirmación."
   },
   "sqlai_fallback": {
     "message": "Límite del proveedor alcanzado; probando con $1…",
@@ -14632,10 +14883,19 @@
     "message": "Lo más destacado desde tu última versión:"
   },
   "un_hl_1": {
-    "message": "Edita y guarda valores del cuerpo y de las sublistas desde **Ver Objeto**, con **Permitir cambios**."
+    "message": "El **Asistente de IA** decide por cuenta si puede proponer cambios en registros, y en **producción** sólo lo hace si lo activas en esa cuenta."
   },
   "un_hl_2": {
-    "message": "Arreglos en el **menú de roles**, que ahora enseña el nombre del empleado también con roles de **Employee Center**, en la búsqueda de **Ver Objeto**, que ya encuentra lo que hay en secciones sin abrir, en la **vista previa de campos** con roles sin permiso y en **Pestañas Agrupadas**, que ya no se lleva las pestañas que están en el grupo de otro. Más detalles en el changelog."
+    "message": "El menú **Herramientas** sale también en el **panel de inicio**, en la barra de Personalizar y Diseño, y en las **listas**."
+  },
+  "un_hl_3": {
+    "message": "El **Respaldo de SuiteScripts a GitHub** se conecta con un botón: inicias sesión en GitHub y eliges o creas el repositorio desde la propia ventana, sin tokens. Cada respaldo es un solo commit, puedes marcar archivos sueltos y dejar fuera los de paquetes con «Solo los míos»."
+  },
+  "un_hl_4": {
+    "message": "**Exportar Búsqueda** funciona desde cualquier página: eliges la búsqueda guardada en una lista con buscador y, si quieres editarla, la abres desde la propia ventana."
+  },
+  "un_hl_5": {
+    "message": "Arreglos: el **Asistente de IA** ya aplica los cambios que confirmas, las herramientas que consultan funcionan desde el panel de inicio sin REST Web Services, el **Respaldo de SuiteScripts a GitHub** sale en tu idioma y no deja archivos fuera, y **Exportar Búsqueda**, **Cargar en consola** y el autocompletado de **plantillas PDF** vuelven a funcionar. Más detalles en el changelog."
   },
   "un_thanks": {
     "message": "Gracias a quienes reportan errores y proponen mejoras. Escribe desde el sobre ✉ del popup — y ahí mismo puedes seguir el avance de cada reporte."
@@ -14983,6 +15243,176 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Se agregó «Permitir cambios» en Ver Objeto para editar valores del cuerpo y de las sublistas y guardar el registro."
+  },
+  "cl_ver_8_2_0": {
+    "message": "v8.2.0"
+  },
+  "cl_date_8_2_0": {
+    "message": "2026-11-23"
+  },
+  "cl_8_2_0_rate_ff_title": {
+    "message": "Valorar la extensión en Firefox"
+  },
+  "cl_8_2_0_rate_ff_desc": {
+    "message": "Se agregó que, en Firefox, «Valorar extensión» del popup y el aviso para calificar lleven a Firefox Add-ons."
+  },
+  "cl_8_2_0_share_web_title": {
+    "message": "Compartir con el enlace de la web"
+  },
+  "cl_8_2_0_tools_inicio_title": {
+    "message": "Herramientas en el panel de inicio y las listas"
+  },
+  "cl_8_2_0_tools_inicio_desc": {
+    "message": "Se agregó el menú Herramientas al panel de inicio y a las páginas de lista, donde antes no aparecía."
+  },
+  "cl_8_2_0_ghb_login_title": {
+    "message": "Respaldo con inicio de sesión en GitHub"
+  },
+  "cl_8_2_0_ghb_login_desc": {
+    "message": "Se agregó «Conectar con GitHub» al Respaldo de SuiteScripts, que conecta y elige o crea el repositorio sin tokens."
+  },
+  "cl_8_2_0_ghb_commit_title": {
+    "message": "Un solo commit por respaldo"
+  },
+  "cl_8_2_0_ghb_commit_desc": {
+    "message": "Se cambió el Respaldo de SuiteScripts a GitHub para que cada respaldo sea un único commit, no uno por archivo."
+  },
+  "cl_8_2_0_ghb_archivos_title": {
+    "message": "Archivos sueltos en el respaldo"
+  },
+  "cl_8_2_0_ghb_archivos_desc": {
+    "message": "Se agregó la opción de marcar archivos sueltos dentro de cada tipo o carpeta en el Respaldo de SuiteScripts a GitHub."
+  },
+  "cl_8_2_0_ghb_solo_title": {
+    "message": "Solo tus scripts en el respaldo"
+  },
+  "cl_8_2_0_ghb_solo_desc": {
+    "message": "Se agregó «Solo los míos» al Respaldo de SuiteScripts a GitHub, que deja fuera los scripts de paquetes y SuiteApps."
+  },
+  "cl_8_2_0_ghb_mensaje_title": {
+    "message": "Mensaje propio del commit"
+  },
+  "cl_8_2_0_ghb_mensaje_desc": {
+    "message": "Se agregó un campo opcional para escribir el mensaje del commit en el Respaldo de SuiteScripts a GitHub."
+  },
+  "cl_8_2_0_ghb_carpeta_title": {
+    "message": "Carpeta del respaldo de cada cuenta"
+  },
+  "cl_8_2_0_ghb_carpeta_desc": {
+    "message": "Se arregló que el Respaldo de SuiteScripts a GitHub propusiera como carpeta el nombre de otra de tus cuentas."
+  },
+  "cl_8_2_0_ai_escritura_title": {
+    "message": "Cambios de la IA por cuenta"
+  },
+  "cl_8_2_0_ai_escritura_desc": {
+    "message": "Se cambió el permiso del Asistente de IA para modificar registros a uno por cuenta, apagado en producción si no lo activas."
+  },
+  "cl_8_2_0_ai_aplica_title": {
+    "message": "Cambios de la IA que se aplican"
+  },
+  "cl_8_2_0_ai_aplica_desc": {
+    "message": "Se arregló que el Asistente de IA no aplicara los cambios en registros que confirmabas."
+  },
+  "cl_8_2_0_lrc_error_title": {
+    "message": "Cargar en consola que avisa"
+  },
+  "cl_8_2_0_lrc_error_desc": {
+    "message": "Se arregló que Cargar en consola fallara sin decir por qué y no cargara el registro cuando NetSuite no daba su tipo."
+  },
+  "cl_8_2_0_pdf_auto_title": {
+    "message": "Autocompletado de plantillas PDF"
+  },
+  "cl_8_2_0_pdf_auto_desc": {
+    "message": "Se arregló que el autocompletado de plantillas PDF no sugiriera las funciones nsformat ni las variables de #assign."
+  },
+  "es_open_search": {
+    "message": "Abrir búsqueda"
+  },
+  "es_open_search_title": {
+    "message": "Abre la búsqueda guardada en una pestaña nueva, para editarla"
+  },
+  "es_pick_other": {
+    "message": "Exportar otra búsqueda guardada"
+  },
+  "es_pick_title": {
+    "message": "Exportar una búsqueda guardada"
+  },
+  "es_pick_ph": {
+    "message": "Busca entre tus búsquedas guardadas por nombre, ID o tipo…"
+  },
+  "es_pick_k_export": {
+    "message": "exportar"
+  },
+  "es_pick_loading": {
+    "message": "Cargando las búsquedas guardadas de la cuenta…"
+  },
+  "es_pick_error": {
+    "message": "No se pudieron leer las búsquedas guardadas de la cuenta."
+  },
+  "es_pick_none": {
+    "message": "Ninguna búsqueda guardada coincide con la búsqueda."
+  },
+  "es_pick_empty": {
+    "message": "Esta cuenta no tiene búsquedas guardadas que puedas ver."
+  },
+  "es_pick_here": {
+    "message": "esta página"
+  },
+  "es_pick_more": {
+    "message": "Se ven $SHOWN$ de $TOTAL$: escribe para acotar.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "cmdp_act_es": {
+    "message": "Exportar una búsqueda guardada..."
+  },
+  "cmdp_act_es_desc": {
+    "message": "Elige una de tus búsquedas guardadas y obtenla como SuiteScript"
+  },
+  "cl_8_2_0_es_cualquier_title": {
+    "message": "Exportar cualquier búsqueda guardada"
+  },
+  "cl_8_2_0_es_cualquier_desc": {
+    "message": "Se agregó un selector para exportar cualquier búsqueda guardada desde cualquier página y abrirla para editarla."
+  },
+  "cl_8_2_0_es_todos_title": {
+    "message": "Búsquedas con filtros en «cualquiera»"
+  },
+  "cl_8_2_0_es_todos_desc": {
+    "message": "Se arregló que Exportar Búsqueda generara código que fallaba con filtros en «cualquiera» y avisara de éxito sin haberlo."
+  },
+  "cl_8_2_0_es_codigo_title": {
+    "message": "Exportar Búsqueda con código válido"
+  },
+  "cl_8_2_0_es_codigo_desc": {
+    "message": "Se arregló que Exportar Búsqueda generara código roto con comillas o fórmulas de varias líneas, o se quedara cargando."
+  },
+  "cl_8_2_0_share_web_desc": {
+    "message": "Se cambió el enlace del aviso para compartir por el de la web, que lleva a las descargas para Chrome y Firefox."
+  },
+  "cl_8_2_0_ghb_idioma_title": {
+    "message": "Respaldo en GitHub en tu idioma"
+  },
+  "cl_8_2_0_ghb_idioma_desc": {
+    "message": "Se arregló que el Respaldo de SuiteScripts a GitHub mostrara textos en español con la extensión en inglés."
+  },
+  "cl_8_2_0_inicio_sin_rest_title": {
+    "message": "Herramientas desde el panel de inicio"
+  },
+  "cl_8_2_0_inicio_sin_rest_desc": {
+    "message": "Se arregló que el SuiteQL Runner, la Consola, el Asistente de IA y otras herramientas fallaran en el panel de inicio de cuentas sin REST Web Services."
+  },
+  "cl_8_2_0_ghb_5000_title": {
+    "message": "Respaldo de cuentas grandes"
+  },
+  "cl_8_2_0_ghb_5000_desc": {
+    "message": "Se arregló que el Respaldo de SuiteScripts a GitHub dejara fuera los archivos que pasaban de 5.000 en cuentas sin REST Web Services."
   },
   "cl_8_1_0_firefox_title": {
     "message": "Versión para Firefox"
@@ -17353,7 +17783,10 @@
     "message": "Copiar enlace"
   },
   "shareCopyTitle": {
-    "message": "Copiar el enlace de la Chrome Web Store"
+    "message": "Copiar el enlace de la extensión"
+  },
+  "shareLink": {
+    "message": "https://netsuitefulltools.com/"
   },
   "shareCopied": {
     "message": "Enlace copiado"

@@ -72,6 +72,7 @@
     let hasGithubBackup = false;
     let hasScriptExecute = true;
     let hasDeletedRecords = true;
+    let hasExportSearch = true;
     let hasSetFieldValues = true;
     const FRAGMENTOS_KEY = 'nsftSscSnippets';
     const FRAGMENTOS_SQL_KEY = 'nsftSqlSnippets';
@@ -92,6 +93,7 @@
         enableGithubBackup: false,
         enableScriptExecute: true,
         enableDeletedRecords: true,
+        enableExportSearch: true,
         enableSetFieldValues: true,
         enableSuiteScriptConsole: true,
         enableConsoleUtils: true,
@@ -106,6 +108,7 @@
         hasGithubBackup = items.enableGithubBackup === true;
         hasScriptExecute = items.enableScriptExecute !== false;
         hasDeletedRecords = items.enableDeletedRecords !== false;
+        hasExportSearch = items.enableExportSearch !== false;
         hasSetFieldValues = items.enableSetFieldValues !== false;
         hasSscConsole = items.enableSuiteScriptConsole !== false;
         hasConsoleUtils = items.enableConsoleUtils !== false;
@@ -784,6 +787,15 @@
                 iconKey: 'nsft',
                 keywords: 'eliminado eliminados borrado borrados borro quien deleted delete who audit papelera trash log registro',
                 run: () => window.dispatchEvent(new CustomEvent('nsft-show-deleted-records'))
+            }] : []),
+            ...(hasExportSearch ? [{
+                id: 'nsft:export-search',
+                label: i18n('cmdp_act_es', 'Export a saved search...'),
+                description: i18n('cmdp_act_es_desc', 'Pick one of your saved searches and get it as SuiteScript'),
+                category: T.catNsft,
+                iconKey: 'nsft',
+                keywords: 'exportar export busqueda guardada saved search suitescript codigo code script ss2 ss1',
+                run: () => window.dispatchEvent(new CustomEvent('nsft-show-export-search-picker'))
             }] : []),
             ...(hasSscConsole ? fragmentosYGuardados()
                 .filter((f) => f && typeof f.name === 'string' && f.name.trim() && typeof f.code === 'string')

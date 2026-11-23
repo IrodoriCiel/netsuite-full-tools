@@ -673,6 +673,9 @@
   "rateStoreTitle": {
     "message": "Rate on the Chrome Web Store"
   },
+  "rateStoreTitleFirefox": {
+    "message": "Rate on Firefox Add-ons"
+  },
   "supportMenuTitle": {
     "message": "Support the project: buy me a coffee or rate the extension"
   },
@@ -1405,12 +1408,6 @@
   "ghb_sub": {
     "message": "Only the scripts that changed since the last backup will be pushed."
   },
-  "ghb_guide_title": {
-    "message": "How to back up"
-  },
-  "ghb_guide_once": {
-    "message": "set it up once"
-  },
   "ghb_step1": {
     "message": "Create a fine-grained token on GitHub:"
   },
@@ -1521,9 +1518,6 @@
   "ghb_close": {
     "message": "Close"
   },
-  "ghb_need_cfg": {
-    "message": "Fill in the token and the repository (owner/repo)."
-  },
   "ghb_need_perm": {
     "message": "No permission to connect to GitHub. Press Back up again and accept Chrome's prompt."
   },
@@ -1535,6 +1529,12 @@
   },
   "ghb_none": {
     "message": "No scripts found."
+  },
+  "ghb_group_library": {
+    "message": "Libraries"
+  },
+  "ghb_group_root": {
+    "message": "(root)"
   },
   "ghb_progress": {
     "message": "Uploading $1 of $2…",
@@ -1582,6 +1582,223 @@
         "content": "$1"
       }
     }
+  },
+  "ghb_connect": {
+    "message": "Connect to GitHub"
+  },
+  "ghb_connect_help": {
+    "message": "Sign in to GitHub and pick or create the repository. No tokens."
+  },
+  "ghb_connected_as": {
+    "message": "Connected as $LOGIN$",
+    "placeholders": {
+      "login": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_connected": {
+    "message": "Connected to GitHub"
+  },
+  "ghb_disconnect": {
+    "message": "Disconnect"
+  },
+  "ghb_pat_title": {
+    "message": "Or use a personal token"
+  },
+  "ghb_pat_hint": {
+    "message": "advanced"
+  },
+  "ghc_title": {
+    "message": "Connect to GitHub"
+  },
+  "ghc_intro": {
+    "message": "Sign in to GitHub so Backup SuiteScripts to GitHub can save your scripts in a repository of yours. No token needed."
+  },
+  "ghc_start": {
+    "message": "Start"
+  },
+  "ghc_code_intro": {
+    "message": "Paste this code on GitHub to authorize NetSuite Full Tools:"
+  },
+  "ghc_copy_open": {
+    "message": "Copy code and open GitHub"
+  },
+  "ghc_waiting": {
+    "message": "Waiting for you to authorize on GitHub…"
+  },
+  "ghc_not_configured": {
+    "message": "This version of the extension doesn't have the GitHub connection set up yet. Use a personal token from the Backup window."
+  },
+  "ghc_perm_denied": {
+    "message": "Without the permission the extension can't talk to GitHub."
+  },
+  "ghc_err": {
+    "message": "Couldn't finish: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghc_expired": {
+    "message": "The code expired. Start again."
+  },
+  "ghc_denied": {
+    "message": "The authorization was cancelled on GitHub."
+  },
+  "ghb_commit_msg_one": {
+    "message": "NSFT backup · $PREFIX$ · $FECHA$ · 1 file",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      },
+      "fecha": {
+        "content": "$2"
+      }
+    }
+  },
+  "ghb_commit_msg": {
+    "message": "NSFT backup · $PREFIX$ · $FECHA$ · $N$ files",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      },
+      "fecha": {
+        "content": "$2"
+      },
+      "n": {
+        "content": "$3"
+      }
+    }
+  },
+  "ghb_commit_init": {
+    "message": "Start the backup repository"
+  },
+  "ghb_readme": {
+    "message": "Backup of NetSuite SuiteScripts made with NetSuite Full Tools."
+  },
+  "ghb_err_empty": {
+    "message": "Couldn't prepare the empty repository."
+  },
+  "ghb_repo_create": {
+    "message": "Create one on GitHub"
+  },
+  "ghb_repo_add": {
+    "message": "Give access to another"
+  },
+  "ghb_repo_loading": {
+    "message": "Looking for your repositories…"
+  },
+  "ghb_repo_pick": {
+    "message": "Pick a repository…"
+  },
+  "ghb_repo_none": {
+    "message": "The app doesn't have access to any repository yet: create a new one here or give access to one you already have."
+  },
+  "ghb_need_connect": {
+    "message": "Connect to GitHub or paste a personal token."
+  },
+  "ghb_need_repo": {
+    "message": "Pick the repository (owner/repo)."
+  },
+  "ghc_done": {
+    "message": "Connected as $LOGIN$. Pick or create the repository in the Backup window.",
+    "placeholders": {
+      "login": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghc_done_anon": {
+    "message": "Connected. Pick or create the repository in the Backup window."
+  },
+  "ghb_repo_new": {
+    "message": "Create new repository…"
+  },
+  "ghb_repo_new_go": {
+    "message": "Create"
+  },
+  "ghb_repo_new_help": {
+    "message": "Private: only you, and whoever you invite, can see it."
+  },
+  "ghb_repo_new_bad": {
+    "message": "Use letters, numbers, hyphens or dots, no spaces."
+  },
+  "ghb_repo_new_busy": {
+    "message": "Creating the repository…"
+  },
+  "ghb_repo_new_desc": {
+    "message": "NetSuite SuiteScripts backup (NetSuite Full Tools)"
+  },
+  "ghb_repo_new_exists": {
+    "message": "You already have a repository with that name: pick another."
+  },
+  "ghb_repo_new_denied": {
+    "message": "GitHub doesn't allow creating it from here: create it on GitHub and give the app access."
+  },
+  "ghb_repo_new_done": {
+    "message": "Created: $REPO$",
+    "placeholders": {
+      "repo": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_new_noaccess": {
+    "message": "$REPO$ was created, but the app has no access yet: give it with «Give access to another».",
+    "placeholders": {
+      "repo": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_vis_private": {
+    "message": "Private"
+  },
+  "ghb_repo_vis_public": {
+    "message": "Public"
+  },
+  "ghb_repo_new_public": {
+    "message": "Public: anyone will be able to see your scripts."
+  },
+  "ghb_f_msg": {
+    "message": "Commit message"
+  },
+  "ghb_f_msg_opt": {
+    "message": "(optional)"
+  },
+  "ghb_msg_ph": {
+    "message": "If left empty: NSFT backup · $PREFIX$ · date · files",
+    "placeholders": {
+      "prefix": {
+        "content": "$1"
+      }
+    }
+  },
+  "ghb_repo_find": {
+    "message": "Search your repositories…"
+  },
+  "ghb_repo_find_none": {
+    "message": "No repository matches."
+  },
+  "ghb_branch_other": {
+    "message": "Another branch…"
+  },
+  "ghb_branch_new_ph": {
+    "message": "branch-name"
+  },
+  "ghb_branch_find": {
+    "message": "Search branch…"
+  },
+  "ghb_branch_find_none": {
+    "message": "No branch matches."
+  },
+  "ghb_solo_mios": {
+    "message": "Only mine"
+  },
+  "ghb_solo_mios_hint": {
+    "message": "(without SuiteBundles or SuiteApps)"
   },
   "ghb_err_suiteql": {
     "message": "SuiteQL: $1",
@@ -13265,11 +13482,45 @@
   "sqlai_pref_mask_hint": {
     "message": "Masks emails, phone numbers, tax IDs, card numbers and secrets before sending them to the provider."
   },
+  "sqlai_pref_writes_where": {
+    "message": "Account: $CUENTA$ · $ENTORNO$",
+    "placeholders": {
+      "cuenta": {
+        "content": "$1"
+      },
+      "entorno": {
+        "content": "$2"
+      }
+    }
+  },
+  "sqlai_pref_writes_prd": {
+    "message": "changes touch real data"
+  },
+  "sqlai_pref_writes_nocuenta": {
+    "message": "Open a NetSuite page to decide it for that account."
+  },
+  "sqlai_write_title_prd": {
+    "message": "The AI wants to modify a record IN PRODUCTION"
+  },
+  "sqlai_write_where": {
+    "message": "in account $CUENTA$",
+    "placeholders": {
+      "cuenta": {
+        "content": "$1"
+      }
+    }
+  },
+  "sqlai_env_prd": {
+    "message": "Production"
+  },
+  "sqlai_env_td": {
+    "message": "Test Drive"
+  },
   "sqlai_pref_writes": {
-    "message": "Allow record changes"
+    "message": "Allow record changes in this account"
   },
   "sqlai_pref_writes_hint": {
-    "message": "Off = read-only (recommended). On, every change is shown in a dialog and nothing is applied without your confirmation."
+    "message": "Set per account and off by default (read-only). In production it only turns on if you enable it here. Every change is shown in a dialog and is not applied without your confirmation."
   },
   "sqlai_fallback": {
     "message": "Provider limit reached; trying $1…",
@@ -14632,10 +14883,19 @@
     "message": "Highlights since your last version:"
   },
   "un_hl_1": {
-    "message": "Edit and save body and sublist values from **View Record Object**, with **Allow Changes**."
+    "message": "The **AI Assistant** decides per account whether it can propose record changes, and in **production** it only does if you enable it in that account."
   },
   "un_hl_2": {
-    "message": "Fixes in the **role menu**, which now shows the employee name with **Employee Center** roles too, in the **View Record Object** search, which now finds what is in unopened sections, in the **field preview** with restricted roles, and in **Grouped Tabs**, which no longer takes tabs that are in someone else's group. More details in the changelog."
+    "message": "The **Tools** menu also shows up on the **home dashboard**, in the Personalize and Layout bar, and on **lists**."
+  },
+  "un_hl_3": {
+    "message": "**Backup SuiteScripts to GitHub** connects with one button: sign in to GitHub and pick or create the repository right in the window, no tokens. Each backup is a single commit, you can tick single files and leave out bundle scripts with «Only mine»."
+  },
+  "un_hl_4": {
+    "message": "**Export Search** works from any page: pick the saved search from a searchable list and, if you want to edit it, open it from the window itself."
+  },
+  "un_hl_5": {
+    "message": "Fixes: the **AI Assistant** now applies the changes you confirm, the tools that run queries work from the home dashboard without REST Web Services, **Backup SuiteScripts to GitHub** shows in your language and leaves no files out, and **Export Search**, **Load in console** and **PDF template** autocomplete work again. More details in the changelog."
   },
   "un_thanks": {
     "message": "Thanks to everyone who reports bugs and suggests improvements. Write from the envelope ✉ in the popup — and follow each report's progress right there."
@@ -14986,6 +15246,176 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Added «Allow Changes» to View Record Object to edit body and sublist values and save the record."
+  },
+  "cl_ver_8_2_0": {
+    "message": "v8.2.0"
+  },
+  "cl_date_8_2_0": {
+    "message": "2026-11-23"
+  },
+  "cl_8_2_0_rate_ff_title": {
+    "message": "Rate the extension in Firefox"
+  },
+  "cl_8_2_0_rate_ff_desc": {
+    "message": "Added that, in Firefox, the popup’s «Rate extension» and the rating reminder take you to Firefox Add-ons."
+  },
+  "cl_8_2_0_share_web_title": {
+    "message": "Share with the website link"
+  },
+  "cl_8_2_0_tools_inicio_title": {
+    "message": "Tools on the home dashboard and lists"
+  },
+  "cl_8_2_0_tools_inicio_desc": {
+    "message": "Added the Tools menu to the home dashboard and to list pages, where it didn't show up before."
+  },
+  "cl_8_2_0_ghb_login_title": {
+    "message": "Backup with GitHub sign-in"
+  },
+  "cl_8_2_0_ghb_login_desc": {
+    "message": "Added «Connect to GitHub» to Backup SuiteScripts to GitHub, which connects and picks or creates the repository with no tokens."
+  },
+  "cl_8_2_0_ghb_commit_title": {
+    "message": "One commit per backup"
+  },
+  "cl_8_2_0_ghb_commit_desc": {
+    "message": "Changed Backup SuiteScripts to GitHub so each backup is a single commit, not one per file."
+  },
+  "cl_8_2_0_ghb_archivos_title": {
+    "message": "Single files in the backup"
+  },
+  "cl_8_2_0_ghb_archivos_desc": {
+    "message": "Added the option to tick single files inside each type or folder in Backup SuiteScripts to GitHub."
+  },
+  "cl_8_2_0_ghb_solo_title": {
+    "message": "Only your scripts in the backup"
+  },
+  "cl_8_2_0_ghb_solo_desc": {
+    "message": "Added «Only mine» to Backup SuiteScripts to GitHub, which leaves out the scripts from bundles and SuiteApps."
+  },
+  "cl_8_2_0_ghb_mensaje_title": {
+    "message": "Your own commit message"
+  },
+  "cl_8_2_0_ghb_mensaje_desc": {
+    "message": "Added an optional field to write the commit message in Backup SuiteScripts to GitHub."
+  },
+  "cl_8_2_0_ghb_carpeta_title": {
+    "message": "Backup folder for each account"
+  },
+  "cl_8_2_0_ghb_carpeta_desc": {
+    "message": "Fixed Backup SuiteScripts to GitHub suggesting another of your accounts' name as the folder."
+  },
+  "cl_8_2_0_ai_escritura_title": {
+    "message": "AI changes per account"
+  },
+  "cl_8_2_0_ai_escritura_desc": {
+    "message": "Changed the AI Assistant permission to modify records to a per-account one, off in production unless you enable it."
+  },
+  "cl_8_2_0_ai_aplica_title": {
+    "message": "AI changes that apply"
+  },
+  "cl_8_2_0_ai_aplica_desc": {
+    "message": "Fixed the AI Assistant not applying the record changes you confirmed."
+  },
+  "cl_8_2_0_lrc_error_title": {
+    "message": "Load in console that tells you why"
+  },
+  "cl_8_2_0_lrc_error_desc": {
+    "message": "Fixed Load in console failing without saying why and not loading the record when NetSuite gave no type."
+  },
+  "cl_8_2_0_pdf_auto_title": {
+    "message": "PDF template autocomplete"
+  },
+  "cl_8_2_0_pdf_auto_desc": {
+    "message": "Fixed the PDF template autocomplete not suggesting the nsformat functions or the #assign variables."
+  },
+  "es_open_search": {
+    "message": "Open search"
+  },
+  "es_open_search_title": {
+    "message": "Opens the saved search in a new tab, to edit it"
+  },
+  "es_pick_other": {
+    "message": "Export another saved search"
+  },
+  "es_pick_title": {
+    "message": "Export a saved search"
+  },
+  "es_pick_ph": {
+    "message": "Search your saved searches by name, ID or type…"
+  },
+  "es_pick_k_export": {
+    "message": "export"
+  },
+  "es_pick_loading": {
+    "message": "Loading the account's saved searches…"
+  },
+  "es_pick_error": {
+    "message": "Could not read the account's saved searches."
+  },
+  "es_pick_none": {
+    "message": "No saved search matches the search."
+  },
+  "es_pick_empty": {
+    "message": "This account has no saved searches you can see."
+  },
+  "es_pick_here": {
+    "message": "this page"
+  },
+  "es_pick_more": {
+    "message": "Showing $SHOWN$ of $TOTAL$: type to narrow it down.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "cmdp_act_es": {
+    "message": "Export a saved search..."
+  },
+  "cmdp_act_es_desc": {
+    "message": "Pick one of your saved searches and get it as SuiteScript"
+  },
+  "cl_8_2_0_es_cualquier_title": {
+    "message": "Export any saved search"
+  },
+  "cl_8_2_0_es_cualquier_desc": {
+    "message": "Added a picker to export any saved search from any page and open it to edit it."
+  },
+  "cl_8_2_0_es_todos_title": {
+    "message": "Searches with filters set to «any»"
+  },
+  "cl_8_2_0_es_todos_desc": {
+    "message": "Fixed Export Search generating code that failed with filters set to «any» and reporting success when it hadn't."
+  },
+  "cl_8_2_0_es_codigo_title": {
+    "message": "Export Search with valid code"
+  },
+  "cl_8_2_0_es_codigo_desc": {
+    "message": "Fixed Export Search generating broken code with quotes or multi-line formulas, or staying stuck loading."
+  },
+  "cl_8_2_0_share_web_desc": {
+    "message": "Changed the share reminder link to the website, which leads to the Chrome and Firefox downloads."
+  },
+  "cl_8_2_0_ghb_idioma_title": {
+    "message": "GitHub backup in your language"
+  },
+  "cl_8_2_0_ghb_idioma_desc": {
+    "message": "Fixed Backup SuiteScripts to GitHub showing Spanish texts with the extension in English."
+  },
+  "cl_8_2_0_inicio_sin_rest_title": {
+    "message": "Tools from the home dashboard"
+  },
+  "cl_8_2_0_inicio_sin_rest_desc": {
+    "message": "Fixed the SuiteQL Runner, the Console, the AI Assistant and other tools failing on the home dashboard of accounts without REST Web Services."
+  },
+  "cl_8_2_0_ghb_5000_title": {
+    "message": "Backup of large accounts"
+  },
+  "cl_8_2_0_ghb_5000_desc": {
+    "message": "Fixed Backup SuiteScripts to GitHub leaving out the files beyond 5,000 in accounts without REST Web Services."
   },
   "cl_8_1_0_firefox_title": {
     "message": "Firefox version"
@@ -17353,7 +17783,10 @@
     "message": "Copy link"
   },
   "shareCopyTitle": {
-    "message": "Copy the Chrome Web Store link"
+    "message": "Copy the extension link"
+  },
+  "shareLink": {
+    "message": "https://netsuitefulltools.com/en/"
   },
   "shareCopied": {
     "message": "Link copied"

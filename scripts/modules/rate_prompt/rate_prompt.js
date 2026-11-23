@@ -16,7 +16,12 @@
     const GAP_DAYS = 7;
     const GAP_PAGES = 40;
 
-    const STORE_URL = 'https://chromewebstore.google.com/detail/netsuite-full-tools/fgldkomofdfcmkccjgalihlollndjmcc/reviews';
+    const ES_FIREFOX = (() => {
+        try { return chrome.runtime.getURL('').startsWith('moz-extension:'); } catch (e) { return false; }
+    })();
+    const STORE_URL = ES_FIREFOX
+        ? 'https://addons.mozilla.org/firefox/addon/netsuite-full-tools/'
+        : 'https://chromewebstore.google.com/detail/netsuite-full-tools/fgldkomofdfcmkccjgalihlollndjmcc/reviews';
     const COFFEE_URL = 'https://buymeacoffee.com/miguelgarcia93';
 
     const RB = window.NSFT_RecordButtons;

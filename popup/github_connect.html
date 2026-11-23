@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>NSFT</title>
+	<script src="../scripts/modules/_shared/nsft_page_theme.js"></script>
+	<link rel="stylesheet" href="../scripts/modules/_shared/design_tokens.css">
+	<style>
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+			background-color: #f9f9f9;
+			color: #333;
+			line-height: 1.5;
+			margin: 0;
+			padding: 22px;
+		}
+
+		.head {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 10px;
+		}
+
+		.head svg {
+			width: 30px;
+			height: 30px;
+			flex: 0 0 30px;
+		}
+
+		h1 {
+			font-size: 17px;
+			margin: 0;
+			color: #2c3e50;
+		}
+
+		p {
+			margin: 8px 0;
+			font-size: 13.5px;
+		}
+
+		.paso[hidden],
+		button[hidden],
+		.estado[hidden] {
+			display: none;
+		}
+
+		button {
+			margin-top: 12px;
+			padding: 8px 18px;
+			border: 0;
+			border-radius: 6px;
+			background: var(--nsft-accent, #6d5bd0);
+			color: var(--nsft-text-on-accent, #fff);
+			font: inherit;
+			font-size: 13.5px;
+			font-weight: 600;
+			cursor: pointer;
+		}
+
+		button:hover {
+			background: var(--nsft-accent-hover, #5b4bc0);
+		}
+
+		button:disabled {
+			opacity: .55;
+			cursor: default;
+		}
+
+		button.sec {
+			background: transparent;
+			color: var(--nsft-accent, #6d5bd0);
+			border: 1px solid currentColor;
+		}
+
+		.codigo {
+			margin: 14px 0 4px;
+			font-family: Consolas, "JetBrains Mono", Menlo, monospace;
+			font-size: 30px;
+			font-weight: 700;
+			letter-spacing: 4px;
+			text-align: center;
+			padding: 10px;
+			border-radius: 8px;
+			background: #fff;
+			border: 1px solid #e4e4e7;
+			user-select: all;
+		}
+
+		.nota {
+			font-size: 12.5px;
+			color: #6b7280;
+		}
+
+		.espera {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-top: 12px;
+			font-size: 13px;
+			color: #6b7280;
+		}
+
+		.spin {
+			width: 14px;
+			height: 14px;
+			border: 2px solid currentColor;
+			border-right-color: transparent;
+			border-radius: 50%;
+			animation: girar .8s linear infinite;
+		}
+
+		@keyframes girar {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+
+
+		.acciones {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+
+		.estado {
+			margin-top: 12px;
+			font-weight: 600;
+		}
+
+		.estado.ok {
+			color: #15803d;
+		}
+
+		.estado.no {
+			color: #b91c1c;
+		}
+
+		/* ---- Modo oscuro: del toggle del popup, nunca del sistema ---- */
+		html[data-nsft-theme="dark"] body {
+			background-color: var(--nsft-dk-deepest, #0D0E10);
+			color: #d4d4d8;
+		}
+
+		html[data-nsft-theme="dark"] h1 {
+			color: #e4e4e7;
+		}
+
+		html[data-nsft-theme="dark"] .codigo {
+			background: var(--nsft-dk-surface, #141519);
+			border-color: var(--nsft-dk-border, #282A30);
+		}
+
+		html[data-nsft-theme="dark"] .nota,
+		html[data-nsft-theme="dark"] .espera {
+			color: #a1a1aa;
+		}
+
+		html[data-nsft-theme="dark"] .estado.ok {
+			color: #4ade80;
+		}
+
+		html[data-nsft-theme="dark"] .estado.no {
+			color: #f87171;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="head">
+		<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+		<h1 data-i18n="ghc_title"></h1>
+	</div>
+
+	<section class="paso" id="p-inicio">
+		<p data-i18n="ghc_intro"></p>
+		<button type="button" id="b-empezar" data-i18n="ghc_start"></button>
+	</section>
+
+	<section class="paso" id="p-codigo" hidden>
+		<p data-i18n="ghc_code_intro"></p>
+		<div class="codigo" id="codigo"></div>
+		<div class="acciones">
+			<button type="button" id="b-abrir" data-i18n="ghc_copy_open"></button>
+		</div>
+		<div class="espera"><span class="spin"></span><span data-i18n="ghc_waiting"></span></div>
+	</section>
+
+
+	<p class="estado" id="estado" hidden></p>
+	<script src="github_connect.js"></script>
+</body>
+
+</html>

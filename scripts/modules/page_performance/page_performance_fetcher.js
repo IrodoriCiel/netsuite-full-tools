@@ -39,7 +39,7 @@
         return new Promise(function (resolve) {
             const T = window.NSFT_SQL;
             if (!T) { resolve({ error: 'SuiteQL transport unavailable', rows: [] }); return; }
-            T.run(spec, function (err, rows) {
+            T.run(Object.assign({ borrowRequire: true }, spec), function (err, rows) {
                 resolve(err ? { error: (err && (err.message || err.code)) || 'query', rows: [] } : { rows: rows || [] });
             });
         });

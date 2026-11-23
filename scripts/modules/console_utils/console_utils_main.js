@@ -12,18 +12,42 @@
     function hayRequire() { return typeof require === 'function'; }
     function haySs1() { return typeof nlapiGetRecordType === 'function'; }
 
+    var BASE = (function () {
+        try { return (esteScript && esteScript.src) ? esteScript.src.replace(/scripts\/modules\/.*$/, '') : ''; }
+        catch (e) { return ''; }
+    })();
+    function puedePrestar() { return hayRequire() || !!BASE; }
+
+    function pideRequire(cb) {
+        var nada = function () {};
+        if (hayRequire()) { cb(require, nada); return; }
+        if (window.NSFT_Require) { window.NSFT_Require.get(cb); return; }
+        if (!BASE) { cb(null, nada); return; }
+        var s = document.createElement('script');
+        s.src = BASE + 'scripts/modules/_shared/nsft_require_prestado.js';
+        s.onload = function () {
+            this.remove();
+            if (window.NSFT_Require) window.NSFT_Require.get(cb); else cb(null, nada);
+        };
+        s.onerror = function () { this.remove(); cb(null, nada); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
     function N() {
         var mods = Array.prototype.slice.call(arguments);
         return new Promise(function (ok, ko) {
-            if (!hayRequire()) {
-                ko(new Error(L('Esta p\u00e1gina no tiene SuiteScript 2.1 (require).', 'This page has no SuiteScript 2.1 (require).')));
-                return;
-            }
-            var rutas = mods.map(function (m) { m = String(m); return m.indexOf('N/') === 0 ? m : 'N/' + m; });
-            require(rutas, function () {
-                var r = Array.prototype.slice.call(arguments);
-                ok(r.length === 1 ? r[0] : r);
-            }, ko);
+            pideRequire(function (req, release) {
+                if (typeof req !== 'function') {
+                    ko(new Error(L('Esta p\u00e1gina no tiene SuiteScript 2.1 (require).', 'This page has no SuiteScript 2.1 (require).')));
+                    return;
+                }
+                var rutas = mods.map(function (m) { m = String(m); return m.indexOf('N/') === 0 ? m : 'N/' + m; });
+                req(rutas, function () {
+                    var r = Array.prototype.slice.call(arguments);
+                    release();
+                    ok(r.length === 1 ? r[0] : r);
+                }, function (e) { release(); ko(e); });
+            });
         });
     }
 
@@ -249,7 +273,7 @@
 
     function me() {
         var prefs = ['DATEFORMAT', 'TIMEFORMAT', 'NUMBERFORMAT', 'NEGATIVE_NUMBER_FORMAT', 'LANGUAGE', 'TIMEZONE'];
-        if (hayRequire()) {
+        if (puedePrestar()) {
             return N('runtime').then(function (rt) {
                 var u = rt.getCurrentUser();
                 var o = { id: u.id, name: u.name, email: u.email, role: u.role, roleId: u.roleId, roleCenter: u.roleCenter, subsidiary: u.subsidiary, department: u.department, location: u.location };
@@ -271,17 +295,18 @@
         var m = /^([a-z0-9_-]+)\.app\.netsuite\.com$/i.exec(host);
         var cuentaUrl = m ? m[1].toUpperCase().replace(/-/g, '_') : '';
         var base = { host: host, nsft: VERSION, ss2: hayRequire(), ss1: haySs1() };
-        if (!hayRequire()) {
+        var porUrl = function () {
             base.accountId = cuentaUrl;
             base.envType = /_SB\d*$|_RP$/.test(cuentaUrl) ? 'SANDBOX' : 'PRODUCTION';
-            return Promise.resolve(base);
-        }
+            return base;
+        };
+        if (!puedePrestar()) return Promise.resolve(porUrl());
         return N('runtime').then(function (rt) {
             base.accountId = rt.accountId;
             base.envType = rt.envType;
             base.suitescriptVersion = rt.version;
             return base;
-        });
+        }, porUrl);
     }
 
 

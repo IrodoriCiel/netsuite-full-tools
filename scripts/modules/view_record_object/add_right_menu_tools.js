@@ -109,11 +109,16 @@
 
 
     function addToolsMenu(items) {
-        const headerMenu = document.querySelector('div.page-title-menu.noprint.page-title-menu-context ul.ns-menu')
-            || Array.from(document.querySelectorAll('ul.ns-menu')).find(ul => !ul.closest('.uir-button-menu'));
-        const isDashboard = window.location.pathname.includes('dash.nl') || window.location.pathname.includes('card.nl') || window.location.pathname.includes('list.nl');
+        const enPanel = esPanelDeInicio();
+        const enLista = esPaginaDeLista();
+        const sinRegistro = enPanel || enLista;
+        const headerMenu = enPanel
+            ? document.querySelector(PANEL_INICIO_SEL)
+            : (document.querySelector('div.page-title-menu.noprint.page-title-menu-context ul.ns-menu')
+                || Array.from(document.querySelectorAll('ul.ns-menu')).find(ul => !ul.closest('.uir-button-menu')));
+        const isDashboard = window.location.pathname.includes('dash.nl') || window.location.pathname.includes('card.nl');
 
-        if (!headerMenu || isDashboard) return;
+        if (!headerMenu || (isDashboard && !enPanel)) return;
 
         const menuItemsToAppend = [];
 
@@ -121,11 +126,11 @@
             menuItemsToAppend.push(createExportSearchItem());
         }
 
-        if (!document.getElementById(VIEW_RECORD_ITEM_ID) && items.enableViewRecordObject && !isSearchAreaPage()) {
+        if (!sinRegistro && !document.getElementById(VIEW_RECORD_ITEM_ID) && items.enableViewRecordObject && !isSearchAreaPage()) {
             menuItemsToAppend.push(createViewRecordItem());
         }
 
-        if (!document.getElementById(VIEW_SCRIPTED_RECORD_ITEM_ID) && items.enableViewScriptedRecord) {
+        if (!sinRegistro && !document.getElementById(VIEW_SCRIPTED_RECORD_ITEM_ID) && items.enableViewScriptedRecord) {
             menuItemsToAppend.push(createViewScriptedRecordItem());
         }
 
@@ -146,7 +151,7 @@
             menuItemsToAppend.push(createFragmentosItem());
         }
 
-        if (!document.getElementById(RECORD_LOGS_ITEM_ID) && items.enableRecordLogsViewer) {
+        if (!sinRegistro && !document.getElementById(RECORD_LOGS_ITEM_ID) && items.enableRecordLogsViewer) {
             menuItemsToAppend.push(createRecordLogsItem());
         }
 
@@ -162,15 +167,15 @@
             menuItemsToAppend.push(createRecordAttachmentsItem());
         }
 
-        if (!document.getElementById(LOAD_RECORD_SS1_ITEM_ID) && items.enableLoadRecordConsole) {
+        if (!sinRegistro && !document.getElementById(LOAD_RECORD_SS1_ITEM_ID) && items.enableLoadRecordConsole) {
             menuItemsToAppend.push(createLoadRecordSS1Item());
         }
 
-        if (!document.getElementById(LOAD_RECORD_SS2_ITEM_ID) && items.enableLoadRecordConsole) {
+        if (!sinRegistro && !document.getElementById(LOAD_RECORD_SS2_ITEM_ID) && items.enableLoadRecordConsole) {
             menuItemsToAppend.push(createLoadRecordSS2Item());
         }
 
-        if (!document.getElementById(LOAD_N_MODULE_ITEM_ID) && items.enableLoadNModule) {
+        if (!sinRegistro && !document.getElementById(LOAD_N_MODULE_ITEM_ID) && items.enableLoadNModule) {
             menuItemsToAppend.push(createLoadNModuleItem());
         }
 
@@ -179,7 +184,7 @@
             menuItemsToAppend.push(createEnableAllFieldsItem());
         }
 
-        if (!document.getElementById(FIND_FIELD_ITEM_ID) && items.enableFindFieldById) {
+        if (!sinRegistro && !document.getElementById(FIND_FIELD_ITEM_ID) && items.enableFindFieldById) {
             menuItemsToAppend.push(createFindFieldItem());
         }
 
@@ -197,6 +202,10 @@
 
         if (!document.getElementById(SX_ITEM_ID) && items.enableScriptExecute) {
             menuItemsToAppend.push(createScriptExecuteItem());
+        }
+
+        if (!document.getElementById(EXPORT_SEARCH_ITEM_ID) && items.enableExportSearch && !isSearchPage()) {
+            menuItemsToAppend.push(createExportSearchItem());
         }
 
         if (!document.getElementById(COMMAND_PALETTE_ITEM_ID) && items.enableCommandPalette) {
@@ -241,12 +250,18 @@
         let toolsMenuItem = document.getElementById(TOOLS_MENU_ID);
 
         if (!toolsMenuItem) {
-            toolsMenuItem = createMainToolsMenu(!!items.enableToolsMenuModal,
-                !items.nsftToolsMenuModeChosen);
-            const menuItems = Array.from(headerMenu.querySelectorAll('li.ns-menuitem'));
-            const listaItem = menuItems.find(li => ['lista', 'list', 'listas', 'lists'].includes(li.textContent.trim().toLowerCase()));
-            if (listaItem) headerMenu.insertBefore(toolsMenuItem, listaItem);
-            else headerMenu.appendChild(toolsMenuItem);
+            toolsMenuItem = createMainToolsMenu(enPanel || !!items.enableToolsMenuModal,
+                !enPanel && !items.nsftToolsMenuModeChosen);
+            if (enPanel) {
+                toolsMenuItem.classList.add('nsft-tools-en-panel');
+                toolsMenuItem.firstElementChild.classList.add('ns-link-button');
+                headerMenu.insertBefore(toolsMenuItem, headerMenu.firstChild);
+            } else {
+                const menuItems = Array.from(headerMenu.querySelectorAll('li.ns-menuitem'));
+                const listaItem = menuItems.find(li => ['lista', 'list', 'listas', 'lists'].includes(li.textContent.trim().toLowerCase()));
+                if (listaItem) headerMenu.insertBefore(toolsMenuItem, listaItem);
+                else headerMenu.appendChild(toolsMenuItem);
+            }
         }
 
         if (toolsMenuItem) {
@@ -260,9 +275,25 @@
 
         if (items.enableAiAssistant && items.aiAssistantPage !== false && !document.getElementById(AI_TOP_ITEM_ID)) {
             const aiTop = createAiTopLevelItem();
+            if (enPanel) {
+                aiTop.classList.add('nsft-tools-en-panel');
+                const a = aiTop.querySelector('a');
+                if (a) a.classList.add('ns-link-button');
+            }
             if (toolsMenuItem && toolsMenuItem.parentNode) toolsMenuItem.insertAdjacentElement('afterend', aiTop);
             else headerMenu.appendChild(aiTop);
         }
+    }
+
+    const PANEL_INICIO_SEL = '#ns-dashboard-navigation-panel > ul';
+    function esPaginaDeLista() {
+        const p = window.location.pathname;
+        return /list\.nl$/i.test(p) && !/\/custlist\.nl$/i.test(p);
+    }
+
+    function esPanelDeInicio() {
+        return /\/(?:card|dash)\.nl$/.test(window.location.pathname)
+            && !!document.querySelector(PANEL_INICIO_SEL);
     }
 
     function isSearchPage() {
@@ -427,11 +458,11 @@
         : respaldo);
     const TMM_GRUPOS = [
         ['dev', 'tmm_grp_dev', 'Development', 0,
-            tmmDeCat('dev', [SUITEQL_RUNNER_ITEM_ID, SSC_ITEM_ID, ADV_ITEM_ID, FRAG_ITEM_ID, LOAD_N_MODULE_ITEM_ID, SX_ITEM_ID, GITHUB_BACKUP_ITEM_ID])],
+            tmmDeCat('dev', [SUITEQL_RUNNER_ITEM_ID, SSC_ITEM_ID, ADV_ITEM_ID, FRAG_ITEM_ID, LOAD_N_MODULE_ITEM_ID, SX_ITEM_ID, EXPORT_SEARCH_ITEM_ID, GITHUB_BACKUP_ITEM_ID])],
         ['record', 'tmm_grp_record', 'Current record', 1,
             tmmDeCat('record', [VIEW_RECORD_ITEM_ID, VIEW_SCRIPTED_RECORD_ITEM_ID, RECORD_LOGS_ITEM_ID, FIND_FIELD_ITEM_ID, ENABLE_ALL_ITEM_ID, LOAD_RECORD_SS1_ITEM_ID, LOAD_RECORD_SS2_ITEM_ID])],
         ['find', 'tmm_grp_find', 'Find & go', 2,
-            tmmDeCat('find', [GOTO_RECORD_ITEM_ID, COMMAND_PALETTE_ITEM_ID, CFIND_ITEM_ID, DELREC_ITEM_ID, EXPORT_SEARCH_ITEM_ID])],
+            tmmDeCat('find', [GOTO_RECORD_ITEM_ID, COMMAND_PALETTE_ITEM_ID, CFIND_ITEM_ID, DELREC_ITEM_ID])],
         ['more', 'tmm_grp_more', 'More', 2, []]
     ];
     const TMM_DESC = {
@@ -1284,11 +1315,12 @@
     }
 
     function observeDomChanges() {
-        const nunca = /dash\.nl|card\.nl|list\.nl/.test(window.location.pathname);
+        const inicio = /\/(?:card|dash)\.nl$/.test(window.location.pathname);
+        const nunca = !inicio && /dash\.nl|card\.nl/.test(window.location.pathname);
         let leyendo = false;
         const checkAndReinject = () => {
             if (nunca || leyendo || document.getElementById(TOOLS_MENU_ID)) return;
-            if (!document.querySelector('ul.ns-menu')) return;
+            if (!document.querySelector(inicio ? PANEL_INICIO_SEL : 'ul.ns-menu')) return;
             leyendo = true;
             chrome.storage.local.get(STORAGE_KEY, (items) => {
                 leyendo = false;

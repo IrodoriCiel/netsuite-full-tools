@@ -16,7 +16,10 @@
     const GAP_DAYS = 7;
     const GAP_PAGES = 40;
 
-    const STORE_URL = 'https://chromewebstore.google.com/detail/netsuite-full-tools/fgldkomofdfcmkccjgalihlollndjmcc';
+    const SHARE_URL = (() => {
+        try { return chrome.i18n.getMessage('shareLink') || 'https://netsuitefulltools.com/'; }
+        catch (e) { return 'https://netsuitefulltools.com/'; }
+    })();
 
     const RB = window.NSFT_RecordButtons;
     if (RB && RB.isHeaderlessPage && RB.isHeaderlessPage()) return;
@@ -174,14 +177,14 @@
         copiar.type = 'button';
         copiar.className = 'nsft-shr-btn nsft-shr-copy nsft-dlg-btn nsft-dlg-btn-ok';
         copiar.innerHTML = ICONS.copy + '<span>' + t('shareCopy', 'Copiar enlace') + '</span>';
-        copiar.title = t('shareCopyTitle', 'Copiar el enlace de la Chrome Web Store');
+        copiar.title = t('shareCopyTitle', 'Copiar el enlace de la extensión');
         copiar.addEventListener('click', () => {
             const C = window.NSFT_Clipboard;
             if (C && C.copy) {
-                C.copy(STORE_URL, { toast: { message: t('shareCopied', 'Enlace copiado') } });
+                C.copy(SHARE_URL, { toast: { message: t('shareCopied', 'Enlace copiado') } });
                 return;
             }
-            try { navigator.clipboard.writeText(STORE_URL); } catch (e) { }
+            try { navigator.clipboard.writeText(SHARE_URL); } catch (e) { }
         });
 
         const red = (clase, icono, etiqueta, url) => {
@@ -195,7 +198,7 @@
             return b;
         };
 
-        const u = encodeURIComponent(STORE_URL);
+        const u = encodeURIComponent(SHARE_URL);
         const m = encodeURIComponent(mensaje);
 
         const iconos = document.createElement('div');
@@ -207,7 +210,7 @@
         iconos.appendChild(red('is-x', ICONS.x, t('shareX', 'Compartir en X'),
             'https://x.com/intent/post?url=' + u + '&text=' + m));
         iconos.appendChild(red('is-wa', ICONS.whatsapp, t('shareWhatsapp', 'Compartir por WhatsApp'),
-            'https://wa.me/?text=' + encodeURIComponent(mensaje + ' ' + STORE_URL)));
+            'https://wa.me/?text=' + encodeURIComponent(mensaje + ' ' + SHARE_URL)));
 
         if (navigator.share) {
             const mas = document.createElement('button');
@@ -221,7 +224,7 @@
                     .then(() => navigator.share({
                         title: 'NetSuite Full Tools',
                         text: mensaje,
-                        url: STORE_URL
+                        url: SHARE_URL
                     }))
                     .catch(() => { });
             });

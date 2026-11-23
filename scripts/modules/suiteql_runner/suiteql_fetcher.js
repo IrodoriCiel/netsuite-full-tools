@@ -4,6 +4,47 @@
 
     let _stopRequested = false;
 
+    const BASE = (function () {
+        try {
+            const s = document.currentScript;
+            return (s && s.src) ? s.src.replace(/scripts\/modules\/.*$/, '') : '';
+        } catch (e) { return ''; }
+    })();
+    const _prestamos = new Map();
+
+    function pideRequire(cb) {
+        if (typeof require === 'function') { cb(require, function () {}); return; }
+        if (window.NSFT_Require) { window.NSFT_Require.get(cb); return; }
+        if (!BASE) { cb(null, function () {}); return; }
+        const s = document.createElement('script');
+        s.src = BASE + 'scripts/modules/_shared/nsft_require_prestado.js';
+        s.onload = function () {
+            this.remove();
+            if (window.NSFT_Require) window.NSFT_Require.get(cb); else cb(null, function () {});
+        };
+        s.onerror = function () { this.remove(); cb(null, function () {}); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
+    function suelta(clave) {
+        const k = clave || '_';
+        const r = _prestamos.get(k);
+        if (r) { _prestamos.delete(k); r(); }
+    }
+
+    function conRequire(reqId, fn) {
+        pideRequire(function (req, release) {
+            if (typeof req !== 'function') {
+                release();
+                sendError("'require' is not defined. Ensure you are on a NetSuite page.", reqId);
+                return;
+            }
+            suelta(reqId);
+            _prestamos.set(reqId || '_', release);
+            fn(req);
+        });
+    }
+
     function dbg() {
         try {
             if (!window.NSFT_SQL_DEBUG) return;
@@ -19,22 +60,30 @@
         }
         if (event.data.dest === 'fetcher_sql' && event.data.type === 'execute_SQL') {
             _stopRequested = false;
-            executeSuiteQL(event.data.payload, event.data.reqId);
+            const qd = event.data.payload, rid = event.data.reqId;
+            conRequire(rid, function (req) { executeSuiteQL(req, qd, rid); });
         } else if (event.data.dest === 'fetcher_sql' && event.data.type === 'resolve_scriptid') {
-            resolveScriptId(event.data.payload);
+            const rp = event.data.payload;
+            pideRequire(function (req, release) {
+                if (typeof req !== 'function') { release(); sendResolvedScriptId(null, rp && rp.id); return; }
+                _prestamos.set('__scriptid', release);
+                resolveScriptId(req, rp);
+            });
         } else if (event.data.dest === 'fetcher_sql' && event.data.type === 'update_record') {
-            updateRecord(event.data.payload, event.data.reqId);
+            const up = event.data.payload, urid = event.data.reqId;
+            conRequire(urid, function (req) { updateRecord(req, up, urid); });
         } else if (event.data.dest === 'fetcher_sql' && event.data.type === 'load_search') {
-            loadSearch(event.data.payload, event.data.reqId);
+            const lp = event.data.payload, lrid = event.data.reqId;
+            conRequire(lrid, function (req) { loadSearch(req, lp, lrid); });
         } else if (event.data.dest === 'fetcher_sql' && event.data.type === 'ping') {
             window.postMessage({
                 dest: 'extension_sql_ai', type: 'results', reqId: event.data.reqId,
-                payload: { hasRequire: typeof require !== 'undefined' }
+                payload: { hasRequire: typeof require !== 'undefined' || !!BASE }
             }, '*');
         }
     });
 
-    function loadSearch(payload, reqId) {
+    function loadSearch(require, payload, reqId) {
         try {
             if (typeof require === 'undefined') {
                 sendError("'require' is not defined. Ensure you are on a NetSuite page.", reqId);
@@ -69,7 +118,7 @@
         }
     }
 
-    function updateRecord(payload, reqId) {
+    function updateRecord(require, payload, reqId) {
         try {
             if (typeof require === 'undefined') {
                 sendError("'require' is not defined. Ensure you are on a NetSuite page.", reqId);
@@ -78,7 +127,7 @@
             require(['N/record'], function (record) {
                 try {
                     const id = record.submitFields({
-                        recordType: payload.recordType,
+                        type: payload.recordType,
                         id: payload.recordId,
                         values: payload.values || {},
                         options: { enableSourcing: true, ignoreMandatoryFields: false }
@@ -93,7 +142,7 @@
         }
     }
 
-    function resolveScriptId(payload) {
+    function resolveScriptId(require, payload) {
         const recordId = payload && payload.id;
         try {
             if (typeof require === 'undefined') { sendResolvedScriptId(null, recordId); return; }
@@ -117,6 +166,7 @@
     }
 
     function sendResolvedScriptId(scriptid, recordId) {
+        suelta('__scriptid');
         window.postMessage({
             dest: 'extension_sql',
             type: 'resolved_scriptid',
@@ -137,7 +187,7 @@
         }
     }
 
-    function executeSuiteQL(queryData, reqId) {
+    function executeSuiteQL(require, queryData, reqId) {
         try {
             if (typeof require === 'undefined') {
                 sendError("'require' is not defined. Ensure you are on a NetSuite page.", reqId);
@@ -335,6 +385,7 @@
     }
 
     function sendResults(data, count, time, query, reqId, columns, stopReason, nextPage, pageSize) {
+        suelta(reqId);
         window.postMessage({
             dest: reqId ? 'extension_sql_ai' : 'extension_sql',
             type: 'results',
@@ -353,6 +404,7 @@
     }
 
     function sendError(text, reqId) {
+        suelta(reqId);
         window.postMessage({
             dest: reqId ? 'extension_sql_ai' : 'extension_sql',
             type: 'error',

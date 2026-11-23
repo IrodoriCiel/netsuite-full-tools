@@ -38,48 +38,35 @@
 
         if (!autocompleteFull.size) return;
 
-        let pdfVariablesAdded = false;
+        const fixedValues = [
+            'nsformat_date( date|string )',
+            'nsformat_datetime( date|string )',
+            'nsformat_time( date|string )',
+            'nsformat_currency( currencyValue, optionalCurrencyCode)',
+            'nsformat_rate( value, optionalCurrencyCode)',
+            'nsformat_number( value, optionalLocaleSting )',
+            'nsformat_boolean( boolean|string|number )',
+            'nsformat_percent( number|string )',
+            'nsformat_password( string )',
+            'nsformat_email( string )',
+            'nsformat_url( string )'
+        ];
 
-        function getPdfVariables(editor) {
-            if (pdfVariablesAdded) return;
-            pdfVariablesAdded = true;
-
-            const text = editor.getTextArea().value;
-            const pdfVars = text.match(/\#assign ([A-z_]+)/gm);
-
-            if (pdfVars) {
-                for (const pdfVar of pdfVars) {
-                    const cleaned = pdfVar.replace('#assign ', '');
-                    autocompleteFull.add(cleaned);
-                    autocompleteStart.add(cleaned);
-                }
-            }
-
-            autocompleteFull = [...autocompleteFull];
-            autocompleteStart = [...autocompleteStart];
-
-            const fixedValues = [
-                'nsformat_date( date|string )',
-                'nsformat_datetime( date|string )',
-                'nsformat_time( date|string )',
-                'nsformat_currency( currencyValue, optionalCurrencyCode)',
-                'nsformat_rate( value, optionalCurrencyCode)',
-                'nsformat_number( value, optionalLocaleSting )',
-                'nsformat_boolean( boolean|string|number )',
-                'nsformat_percent( number|string )',
-                'nsformat_password( string )',
-                'nsformat_email( string )',
-                'nsformat_url( string )'
-            ];
-
-            autocompleteFull = autocompleteFull.concat(fixedValues);
-            autocompleteStart = autocompleteStart.concat(fixedValues);
+        function pdfVariables(editor) {
+            const text = editor.getValue();
+            const vars = new Set();
+            const re = /#assign\s+([A-Za-z_][A-Za-z0-9_]*)/g;
+            let m;
+            while ((m = re.exec(text))) vars.add(m[1]);
+            return [...vars];
         }
 
         _originalHint = CodeMirror.hint.html;
         _overridden = true;
         CodeMirror.hint.html = function (editor) {
-            getPdfVariables(editor);
+            const vars = pdfVariables(editor);
+            const full = [...autocompleteFull, ...vars, ...fixedValues];
+            const start0 = [...autocompleteStart, ...vars, ...fixedValues];
 
             const cursor = editor.getCursor();
             const currentLine = editor.getLine(cursor.line);
@@ -90,19 +77,22 @@
             while (end < currentLine.length && rex.test(currentLine.charAt(end))) ++end;
             while (start && rex.test(currentLine.charAt(start - 1))) --start;
 
-            const curWord = start !== end && currentLine.slice(start, end);
+            const curWord = start !== end ? currentLine.slice(start, end) : '';
             const result = { list: [] };
             result.to = CodeMirror.Pos(cursor.line, end);
             result.from = CodeMirror.Pos(cursor.line, start);
 
-            autocompleteFull.forEach(hint => {
-                if (hint.startsWith(curWord) && hint.includes('.')) {
+            if (curWord) {
+                const conPunto = curWord.indexOf('.') !== -1;
+                full.forEach((hint) => {
+                    if (!hint.startsWith(curWord)) return;
+                    if (conPunto && hint.indexOf('.') === -1) return;
                     result.list.push(hint);
-                }
-            });
-
-            if (!curWord && !result.list.length) result.list = [...autocompleteStart];
-            result.list.sort();
+                });
+            } else {
+                result.list = start0;
+            }
+            result.list = [...new Set(result.list)].sort();
             return result;
         };
     }

@@ -2038,6 +2038,24 @@ body[data-nsft-ssc-theme="light"] #nsft-ssc-tool-ai:hover {
     font-size: 12px;
     margin-bottom: 2px;
 }
+.nsft-ai-writewhere { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nsft-ai-writeenv {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid var(--ai-border, var(--nsft-dk-border));
+    color: var(--ai-muted, #9AA4B5) !important;
+}
+.nsft-ai-writeenv-prd {
+    background: var(--ai-err, #F0708A) !important;
+    border-color: var(--ai-err, #F0708A);
+    color: #ffffff !important;
+}
+.nsft-ai-writecard.nsft-ai-writeprd { border-width: 2px !important; }
+.nsft-ai-prefrow-where { margin-top: 4px; font-weight: 600; }
+.nsft-ai-prefrow-prd { color: var(--ai-err, #F0708A) !important; }
 .nsft-ai-writereason {
     color: var(--ai-muted, #9AA4B5) !important;
     font-size: 11.5px;
@@ -2072,7 +2090,12 @@ body[data-nsft-ssc-theme="light"] #nsft-ssc-tool-ai:hover {
     border-color: var(--ai-err, #F0708A) !important;
     color: #ffffff !important;
 }
-.nsft-ai-writego:hover { filter: brightness(1.08); }
+.nsft-ai-btn.nsft-ai-writego:hover {
+    background: var(--ai-err, #F0708A) !important;
+    border-color: var(--ai-err, #F0708A) !important;
+    color: #ffffff !important;
+    filter: brightness(1.08);
+}
 .nsft-ai-writenote {
     font-size: 11.5px;
     margin-top: 6px;

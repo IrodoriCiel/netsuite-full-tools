@@ -3,6 +3,7 @@
 }
 
 .nsft-ghb-card {
+    position: relative;
     width: min(920px, 95vw);
     height: min(660px, 92vh);
 }
@@ -107,10 +108,11 @@
 .nsft-ghb-in {
     width: 100%;
     box-sizing: border-box;
-    padding: 9px 11px;
+    height: 28px;
+    padding: 0 10px;
     border: 1px solid #d5dce6;
-    border-radius: 9px;
-    font-size: 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
     color: #0f172a;
     outline: none;
     background: var(--nsft-w-s0, #fff);
@@ -144,6 +146,46 @@
 .nsft-ghb-iconbtn:hover { color: #dc2626; background: #fef2f2; }
 .nsft-ghb-eye:hover { color: var(--nsft-ns-accent, #1d4ed8); background: var(--nsft-ns-accent-soft, #eff6ff); }
 .nsft-ghb-help { font-size: 11px; color: #94a3b8; margin-top: 5px; }
+.nsft-ghb-opt { font-weight: 400; color: #94a3b8; }
+
+.nsft-ghb-conn { margin-bottom: 12px; }
+.nsft-ghb-connect {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.nsft-ghb-connect svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.nsft-ghb-conn-on {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 9px 12px;
+    border: 1px solid #e8edf5;
+    border-radius: 11px;
+    background: #f7f9fc;
+    font-size: 12.5px;
+}
+.nsft-ghb-conn-on[hidden] { display: none; }
+.nsft-ghb-conn-who { font-weight: 700; color: #1e293b; flex: 1 1 auto; }
+.nsft-ghb-conn-acts { font-size: 12px; color: #94a3b8; }
+.nsft-ghb-guide[hidden] { display: none; }
+.nsft-ghb-pat-help { margin-bottom: 8px; }
+.nsft-ghb-repopick[hidden] { display: none; }
+.nsft-ghb-repopick > select { width: 100%; }
+.nsft-ghb-branchpick[hidden] { display: none; }
+.nsft-ghb-branchpick:not([hidden]) + .nsft-ghb-in { margin-top: 6px; }
+.nsft-ghb-in[hidden] { display: none; }
+.nsft-ghb-dest .nsft-ghb-link { word-break: break-all; }
+.nsft-ghb-repolinks { margin-top: 4px; }
+.nsft-ghb-newrepo { display: flex; gap: 8px; margin-top: 8px; }
+.nsft-ghb-newrepo[hidden] { display: none; }
+.nsft-ghb-newrepo .nsft-ghb-in { flex: 1 1 auto; min-width: 0; }
+.nsft-ghb-newrepo .nsft-ghb-btn { flex: 0 0 auto; height: 28px; padding: 0 14px; display: inline-flex; align-items: center; }
+.nsft-ghb-newrepo select { flex: 0 0 auto; width: auto; }
+.nsft-ghb-repolinks .nsft-ghb-link { font-size: 11px; }
 
 .nsft-ghb-row2 { display: flex; gap: 12px; }
 .nsft-ghb-row2 > div { flex: 1 1 0; }
@@ -211,6 +253,13 @@
 .nsft-ghb-types-actions a { color: var(--nsft-ns-accent, #1d4ed8); text-decoration: none; font-weight: 600; }
 .nsft-ghb-types-actions a:hover { text-decoration: underline; }
 .nsft-ghb-types-list { flex: 1 1 auto; min-height: 260px; overflow: auto; padding: 4px 0; }
+.nsft-ghb-solobar {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 14px; border-bottom: 1px solid #eef1f6;
+    font-size: 12.5px; font-weight: 600; color: #1f2937; cursor: pointer;
+}
+.nsft-ghb-solobar input { margin: 0; cursor: pointer; }
+.nsft-ghb-solobar .nsft-ghb-opt { font-weight: 400; }
 .nsft-ghb-typerow {
     display: flex;
     align-items: center;
@@ -269,6 +318,8 @@
     color: #ffffff;
 }
 .nsft-ghb-run:hover:not(:disabled) { background: var(--nsft-ns-accent-bd, #111418); border-color: var(--nsft-ns-accent-bd, #111418); }
+.nsft-ghb-run-main { display: inline-flex; align-items: center; gap: 7px; }
+.nsft-ghb-run-main svg { flex: 0 0 auto; }
 
 .nsft-ghb-spin {
     display: inline-block;
@@ -317,6 +368,20 @@
     align-items: center;
 }
 .nsft-ghb-folder svg { display: block; }
+.nsft-ghb-filerow { cursor: pointer; }
+.nsft-ghb-filerow .nsft-ghb-typename { font-weight: 400; }
+.nsft-ghb-treerow .nsft-ghb-typename { cursor: pointer; }
+.nsft-ghb-file { display: inline-flex; align-items: center; justify-content: center; width: 16px; color: #94a3b8; flex: 0 0 auto; }
+.nsft-ghb-file svg { display: block; }
+.nsft-ghb-filepath {
+    flex: 0 1 auto;
+    max-width: 48%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: #94a3b8;
+}
 
 .nsft-ghb-loading {
     min-height: 300px;
@@ -402,6 +467,13 @@
     background: color-mix(in srgb, var(--nsft-ns-accent-light, #8FA3FF) 15%, transparent);
 }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-help { color: #9AA4B5; }
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-opt { color: #9AA4B5; }
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-solobar { color: #C6CEDB; border-bottom-color: var(--nsft-dk-border, #282A30); }
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-conn-on {
+    background: var(--nsft-dk-surface, #141519);
+    border-color: var(--nsft-dk-border, #282A30);
+}
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-conn-who { color: #C6CEDB; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-dest { color: #7FD9B4; }
 
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-types-head {
@@ -428,6 +500,7 @@
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-types-actions a { color: var(--nsft-ns-accent-light, #8FA3FF); }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-typerow { color: #C6CEDB; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-typerow:hover { background: #141922; }
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-filepath { color: #7D8798; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-typecount {
     background: var(--nsft-dk-hover);
     color: #9AA4B5;
@@ -439,6 +512,7 @@
 }
 
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-treerow { color: #C6CEDB; }
+#nsft-ghb-modal[data-theme="dark"] .nsft-ghb-file { color: #7C8698; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-treerow:hover { background: #141922; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-caret { color: #9AA4B5; }
 #nsft-ghb-modal[data-theme="dark"] .nsft-ghb-tguide { border-left-color: var(--nsft-dk-border); }

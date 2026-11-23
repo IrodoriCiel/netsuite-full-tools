@@ -41,6 +41,15 @@ div[data-widget="Popover"][data-role="contextmenu"][data-nsft-icons-done] [data-
 #nsft-tools-menu.nsft-tools-en-ventana > ul.ns-menu { display: none !important; }
 #nsft-tools-menu.nsft-tools-en-ventana > a { cursor: pointer; }
 
+#ns-dashboard-navigation-panel li.nsft-tools-en-panel > a {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
 .nsft-tmm-overlay {
     position: fixed;
     inset: 0;

@@ -74,6 +74,7 @@
         ctxPrompts: 'nsft_ai_ctx_prompts',
         maskPii: 'nsft_ai_mask_pii',
         allowWrites: 'nsft_ai_allow_writes',
+        writesAccounts: 'nsft_ai_writes_accounts',
         budget: 'nsft_ai_budget',
         history: 'nsft_ai_history_on',
         light: 'nsft_ai_light_on'
@@ -182,6 +183,26 @@
         return m ? m[1].toLowerCase() : host.toLowerCase();
     }
 
+    function entornoCuenta(cuenta) {
+        const c = String(cuenta || '').toLowerCase();
+        if (!c) return null;
+        if (/^tstdrv\d+$/.test(c)) return { code: 'TD', name: chrome.i18n.getMessage('sqlai_env_td') || 'Test Drive' };
+        const partes = c.split(/[-_]/);
+        if (partes.length === 1) return { code: 'PRD', name: chrome.i18n.getMessage('sqlai_env_prd') || 'Production' };
+        const suf = partes[partes.length - 1].toUpperCase();
+        if (/^SB\d*$/.test(suf)) return { code: suf, name: 'Sandbox' + (suf.length > 2 ? ' ' + suf.slice(2) : '') };
+        if (suf === 'RP') return { code: 'RP', name: 'Release Preview' };
+        return { code: suf.slice(0, 4), name: suf };
+    }
+
+    function escrituraPermitida(cuenta, porCuenta, legado) {
+        if (!cuenta) return false;
+        const mapa = (porCuenta && typeof porCuenta === 'object') ? porCuenta : {};
+        if (Object.prototype.hasOwnProperty.call(mapa, cuenta)) return mapa[cuenta] === true;
+        const env = entornoCuenta(cuenta);
+        return legado === true && !!env && env.code !== 'PRD';
+    }
+
     function nsftAiOriginPattern(url) {
         if (!url || typeof url !== 'string') return null;
         try {
@@ -219,7 +240,7 @@
         return new Promise((resolve) => {
             chrome.storage.local.get([ACTIVE_KEY, CONFIGS_KEY, CFG.maxRows, CFG.showSteps,
                 CFG.showTokens, CFG.maxIters, CFG.ctxLevel, CFG.ctxPrompts,
-                CFG.maskPii, CFG.allowWrites, CFG.budget, CFG.askFirst, CFG.history, CFG.light,
+                CFG.maskPii, CFG.allowWrites, CFG.writesAccounts, CFG.budget, CFG.askFirst, CFG.history, CFG.light,
                 CFG.providerKey, CFG.apiKey, CFG.baseUrl, CFG.model], (it) => {
                 let configs = (it[CONFIGS_KEY] && typeof it[CONFIGS_KEY] === 'object') ? it[CONFIGS_KEY] : null;
                 let active = it[ACTIVE_KEY];
@@ -288,7 +309,9 @@
                     ctxLevel: clampCtxLevel(it[CFG.ctxLevel]),
                     ctxPrompts: (it[CFG.ctxPrompts] && typeof it[CFG.ctxPrompts] === 'object') ? it[CFG.ctxPrompts] : {},
                     maskPii: it[CFG.maskPii] !== false,
-                    allowWrites: it[CFG.allowWrites] === true,
+                    allowWritesLegacy: it[CFG.allowWrites] === true,
+                    writesAccounts: (it[CFG.writesAccounts] && typeof it[CFG.writesAccounts] === 'object') ? it[CFG.writesAccounts] : {},
+                    allowWrites: escrituraPermitida(getNsAccountId(), it[CFG.writesAccounts], it[CFG.allowWrites] === true),
                     askFirst: it[CFG.askFirst] !== false,
                     budget: Math.max(0, Math.floor(Number(it[CFG.budget])) || 0),
                     history: it[CFG.history] !== false,
@@ -426,7 +449,7 @@
             if (prefs.ctxLevel !== undefined) payload[CFG.ctxLevel] = prefs.ctxLevel;
             if (prefs.ctxPrompts !== undefined) payload[CFG.ctxPrompts] = prefs.ctxPrompts;
             if (prefs.maskPii !== undefined) payload[CFG.maskPii] = prefs.maskPii;
-            if (prefs.allowWrites !== undefined) payload[CFG.allowWrites] = prefs.allowWrites;
+            if (prefs.writesAccounts !== undefined) payload[CFG.writesAccounts] = prefs.writesAccounts;
             if (prefs.budget !== undefined) payload[CFG.budget] = prefs.budget;
             if (prefs.history !== undefined) payload[CFG.history] = prefs.history;
             if (prefs.light !== undefined) payload[CFG.light] = prefs.light;
@@ -5610,7 +5633,17 @@
                 confirmWrite: (req) => new Promise((resolve) => {
                     const paraCrono = cronoUsuario();
                     const card = el('div', NS + '-writecard');
-                    card.appendChild(el('div', NS + '-writetitle', '⚠ ' + chrome.i18n.getMessage('sqlai_write_title')));
+                    const cuentaW = getNsAccountId();
+                    const envW = entornoCuenta(cuentaW);
+                    const enPrd = !!envW && envW.code === 'PRD';
+                    if (enPrd) card.classList.add(NS + '-writeprd');
+                    card.appendChild(el('div', NS + '-writetitle', '⚠ ' + chrome.i18n.getMessage(enPrd ? 'sqlai_write_title_prd' : 'sqlai_write_title')));
+                    if (cuentaW) {
+                        const donde = el('div', NS + '-writemeta ' + NS + '-writewhere');
+                        donde.appendChild(el('span', NS + '-writeenv' + (enPrd ? ' ' + NS + '-writeenv-prd' : ''), envW ? envW.name : ''));
+                        donde.appendChild(document.createTextNode(' ' + chrome.i18n.getMessage('sqlai_write_where', [cuentaW])));
+                        card.appendChild(donde);
+                    }
                     card.appendChild(el('div', NS + '-writemeta', chrome.i18n.getMessage('sqlai_write_target', [req.recordType, req.recordId])));
                     if (req.reason) card.appendChild(el('div', NS + '-writereason', req.reason));
                     const list = el('div', NS + '-writefields');
@@ -6802,6 +6835,20 @@
             const maskChk = maskT.chk;
             const writesT = prefToggle(secPriv, 'sqlai_pref_writes', 'sqlai_pref_writes_hint', a.allowWrites);
             const writesChk = writesT.chk;
+            const cuentaW = getNsAccountId();
+            const envW = entornoCuenta(cuentaW);
+            const donde = el('div', NS + '-prefrow-hint ' + NS + '-prefrow-where');
+            if (!cuentaW) {
+                donde.textContent = chrome.i18n.getMessage('sqlai_pref_writes_nocuenta');
+                writesChk.disabled = true;
+            } else {
+                donde.textContent = chrome.i18n.getMessage('sqlai_pref_writes_where', [cuentaW, envW ? envW.name : '']);
+                if (envW && envW.code === 'PRD') {
+                    donde.classList.add(NS + '-prefrow-prd');
+                    donde.textContent += ' · ' + chrome.i18n.getMessage('sqlai_pref_writes_prd');
+                }
+            }
+            writesT.label.parentNode.appendChild(donde);
             const roBadge = el('span', NS + '-prefbadge', chrome.i18n.getMessage('sqlai_badge_readonly'));
             writesT.label.appendChild(roBadge);
             const paintRoBadge = () => { roBadge.style.display = writesChk.checked ? 'none' : ''; };
@@ -6968,7 +7015,9 @@
                     history: histChk.checked,
                     maskPii: maskChk.checked,
                     light: lightChk.checked,
-                    allowWrites: writesChk.checked,
+                    writesAccounts: cuentaW
+                        ? Object.assign({}, a.writesAccounts || {}, { [cuentaW]: writesChk.checked })
+                        : (a.writesAccounts || {}),
                     askFirst: askChk.checked
                 };
                 saveProviderConfig(pk, cfg, prefs).then(() => {
@@ -6981,7 +7030,8 @@
                     a.budget = prefs.budget;
                     a.maskPii = prefs.maskPii;
                     a.light = prefs.light;
-                    a.allowWrites = prefs.allowWrites;
+                    a.writesAccounts = prefs.writesAccounts;
+                    a.allowWrites = escrituraPermitida(cuentaW, a.writesAccounts, a.allowWritesLegacy);
                     a.askFirst = prefs.askFirst;
                     refreshProviderBar();
                     close();

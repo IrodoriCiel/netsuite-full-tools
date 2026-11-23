@@ -307,7 +307,8 @@
 
 .nsft-export-search-panel.active {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
+    min-height: 100%;
     min-width: min-content;
 }
 
@@ -371,7 +372,8 @@ pre.prettyprint {
     color: #1f2937;
     white-space: pre;
     border: none;
-    background: #fff;
+    flex: 1 0 auto;
+    background: var(--nsft-w-s0, #fff);
 }
 
 .nsft-export-search-foot-actions {
@@ -1002,4 +1004,135 @@ pre.prettyprint {
     margin: 12px 0 0;
     font-size: 11.5px;
     color: var(--nsft-w-t4, #a8a29e);
+}
+
+.nsft-modal:not(#nsft-x):not(#nsft-y) #nsft-export-search-open[hidden] { display: none; }
+#nsft-export-search-open { text-decoration: none; }
+.nsft-export-search-ctx {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: baseline;
+    gap: 6px;
+}
+.nsft-export-search-ctx .nsft-cab-txt {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nsft-modal.nsft-es-pk {
+    width: min(860px, 95vw);
+    height: min(620px, 88vh);
+    display: flex;
+    flex-direction: column;
+}
+
+.nsft-es-pk-clear {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--nsft-text-3, #9ca3af);
+    cursor: pointer;
+}
+.nsft-es-pk-clear svg { width: 11px; height: 11px; }
+.nsft-es-pk-clear:hover { background: var(--nsft-surface-1, #e5e7eb); color: var(--nsft-text-1, #111827); }
+.nsft-es-pk-bar.has-query .nsft-es-pk-clear { display: inline-flex; }
+
+.nsft-es-pk-results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.nsft-es-pk-row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--nsft-surface-2, #f3f4f6);
+    cursor: pointer;
+}
+.nsft-es-pk-row.is-zebra { background: var(--nsft-surface-1, #f9fafb); }
+.nsft-es-pk-row:hover { background: var(--nsft-surface-2, #f3f4f6); }
+.nsft-paleta .nsft-es-pk-row.is-active:not(#nsft-x) {
+    background: color-mix(in srgb, var(--nsft-cat) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--nsft-cat);
+}
+
+.nsft-es-pk-type {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nsft-es-pk-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.nsft-es-pk-name,
+.nsft-es-pk-sub {
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nsft-es-pk-name { font-weight: 600; color: var(--nsft-text-1, #111827); }
+.nsft-es-pk-sub { color: var(--nsft-text-2, #4b5563); }
+
+.nsft-es-pk-id {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--nsft-text-3, #9ca3af);
+    white-space: nowrap;
+}
+.nsft-es-pk-here {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nsft-ns-accent, #3b82f6);
+}
+html[data-nsft-theme="dark"] .nsft-es-pk-here { color: var(--nsft-ns-accent-light, #93c5fd); }
+
+.nsft-es-pk-empty {
+    padding: 40px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--nsft-text-3, #9ca3af);
+}
+.nsft-es-pk-empty.is-error { font-style: normal; color: var(--nsft-danger, #dc2626); }
+.nsft-es-pk-empty:has(> .nsft-vacio) { padding: 0; font-style: normal; }
+
+.nsft-es-pk-more {
+    padding: 10px 16px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--nsft-text-3, #9ca3af);
+}
+
+.nsft-es-pk-spacer { flex: 1; }
+
+mark.nsft-es-pk-hl {
+    background: var(--nsft-hl-bg, rgba(234, 179, 8, 0.42));
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 1px;
+    font-weight: 700;
+    box-shadow: 0 0 0 1px var(--nsft-hl-ring, rgba(180, 130, 0, 0.25));
+}
+.nsft-es-pk[data-theme="dark"] mark.nsft-es-pk-hl {
+    background: var(--nsft-hl-bg-dark, rgba(234, 179, 8, 0.55));
+    color: var(--nsft-hl-fg-dark, #0D1410);
+    box-shadow: 0 0 0 1px var(--nsft-hl-ring-dark, rgba(234, 179, 8, 0.5));
 }

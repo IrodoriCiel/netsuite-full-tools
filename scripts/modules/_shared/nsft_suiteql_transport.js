@@ -72,8 +72,41 @@
         } catch (e) { return ''; }
     }
 
+    var BASE = (function () {
+        try {
+            var s = document.currentScript;
+            return (s && s.src) ? s.src.replace(/scripts\/modules\/.*$/, '') : '';
+        } catch (e) { return ''; }
+    })();
+
+    function noop() {}
+
+    function prestado(cb) {
+        if (window.NSFT_Require) { window.NSFT_Require.get(cb); return; }
+        if (!BASE) { cb(null, noop); return; }
+        var s = document.createElement('script');
+        s.src = BASE + 'scripts/modules/_shared/nsft_require_prestado.js';
+        s.onload = function () {
+            this.remove();
+            if (window.NSFT_Require) window.NSFT_Require.get(cb); else cb(null, noop);
+        };
+        s.onerror = function () { this.remove(); cb(null, noop); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
     function viaQuery(spec, cb) {
-        if (typeof require === 'undefined') { cb({ code: 'unavailable' }, null); return; }
+        if (typeof require !== 'undefined') { conRequire(require, spec, cb); return; }
+        if (!spec.borrowRequire) { cb({ code: 'unavailable' }, null); return; }
+        prestado(function (req, release) {
+            if (typeof req !== 'function') { cb({ code: 'unavailable' }, null); return; }
+            conRequire(req, spec, function (err, rows, meta) {
+                release();
+                cb(err, rows, meta);
+            });
+        });
+    }
+
+    function conRequire(require, spec, cb) {
         try {
             require(['N/query'], function (q) {
                 var opts = { query: spec.sql };
@@ -113,7 +146,10 @@
         if (!spec || (!spec.rest && !spec.sql)) { cb({ code: 'query', message: 'Empty spec' }, null); return; }
         if (!_ready) { _pending.push(function () { run(spec, cb); }); return; }
         runOnce(spec, function (err, rows, meta) {
-            if (err && err.sqlError && spec.fallback) { runOnce(spec.fallback, cb); return; }
+            if (err && err.sqlError && spec.fallback) {
+                runOnce(Object.assign({ borrowRequire: spec.borrowRequire }, spec.fallback), cb);
+                return;
+            }
             cb(err, rows, meta);
         });
     }
@@ -129,7 +165,11 @@
     window.NSFT_SQL = {
         lit: lit,
         setRestOff: function (off) { if (off) _restOff = true; },
-        run: run
+        run: run,
+        borrow: function (cb) {
+            if (typeof require === 'function') { cb(require, noop); return; }
+            prestado(cb);
+        }
     };
 
     window.postMessage({ dest: 'nsft_sql_ready' }, '*');

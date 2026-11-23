@@ -117,7 +117,7 @@
             lrc_ss2_unsaved: chrome.i18n.getMessage('lrc_ss2_unsaved'),
             lrc_vars: chrome.i18n.getMessage('lrc_vars'),
             lrc_fail_scriptable: chrome.i18n.getMessage('lrc_fail_scriptable'),
-            lrc_fail_error: chrome.i18n.getMessage('lrc_fail_error'),
+            lrc_fail_error: chrome.i18n.getMessage('lrc_fail_error', ['$1']),
             lrc_btn_ok: chrome.i18n.getMessage('lrc_btn_ok'),
             lrc_auto_close: chrome.i18n.getMessage('lrc_auto_close'),
             lrc_modal_title: chrome.i18n.getMessage('lrc_modal_title'),

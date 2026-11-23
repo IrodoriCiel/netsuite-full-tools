@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "NetSuite Full Tools",
-    "version": "8.1.1",
+    "version": "8.2.0",
     "description": "__MSG_extDescription__",
     "default_locale": "en",
     "icons": {
@@ -42,6 +42,7 @@
     ],
     "optional_host_permissions": [
         "https://api.github.com/*",
+        "https://github.com/login/*",
         "https://api.anthropic.com/*",
         "https://api.openai.com/*",
         "https://api.groq.com/*",
@@ -376,7 +377,7 @@
         },
         {
             "matches": [
-                "https://*.app.netsuite.com/app/common/search/search.nl*"
+                "https://*.app.netsuite.com/*"
             ],
             "js": [
                 "scripts/modules/export_search/export_search.js"
@@ -1523,6 +1524,7 @@
                 "scripts/modules/search_summary_bulk/search_summary_bulk_fetcher.js",
                 "scripts/modules/_shared/nsft_field_nav.js",
                 "scripts/modules/_shared/nsft_suiteql_transport.js",
+                "scripts/modules/_shared/nsft_require_prestado.js",
                 "scripts/modules/_shared/nsft_diff.js",
                 "scripts/modules/_shared/nsft_dialog.js",
                 "scripts/modules/github_backup/github_backup_fetcher.js",

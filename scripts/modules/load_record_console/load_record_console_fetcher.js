@@ -56,7 +56,7 @@
                     if (url.includes(window.nsRecordTypes[rec].url)) {
                         if (!window.nsRecordTypes[rec].scriptable) window.nsRecordTypes[rec].scriptable = true;
                         try {
-                            currentRecord = nlapiLoadRecord(window.nsRecordTypes[rec].id, rec);
+                            currentRecord = nlapiLoadRecord(window.nsRecordTypes[rec].id, recordId);
                             recordType = window.nsRecordTypes[rec].id;
                             break;
                         } catch (e) { }
@@ -128,7 +128,10 @@
 
     function handleError(e) {
         const errorMsg = MSG.lrc_fail_error || '$1';
-        showModal(errorMsg.replace('$1', (e && e.message) || String(e)));
+        let texto = '';
+        try { texto = (e && typeof e.getDetails === 'function' && e.getDetails()) || ''; } catch (x) { texto = ''; }
+        if (!texto) texto = (e && e.message) || String(e);
+        showModal(errorMsg.indexOf('$1') !== -1 ? errorMsg.replace('$1', texto) : errorMsg + ' ' + texto);
     }
 
     function escapeHtml(v) {

@@ -776,6 +776,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
 
+    if (message.action === 'nsftGhbConnect') {
+        chrome.windows.create({
+            url: chrome.runtime.getURL('popup/github_connect.html'),
+            type: 'popup', width: 480, height: 520, focused: true
+        }, () => {
+            void chrome.runtime.lastError;
+            sendResponse({ ok: true });
+        });
+        return true;
+    }
+
     if (message.action === 'nsftAiChat') {
         nsftAiChat(message)
             .then((out) => sendResponse(out))

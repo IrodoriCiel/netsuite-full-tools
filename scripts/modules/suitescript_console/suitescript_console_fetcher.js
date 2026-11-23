@@ -7,6 +7,29 @@
     var FETCHER_DEST = 'fetcher_ssc';
     var EXTENSION_DEST = 'extension_ssc';
 
+    var BASE = (function () {
+        try {
+            var s = document.currentScript;
+            return (s && s.src) ? s.src.replace(/scripts\/modules\/.*$/, '') : '';
+        } catch (e) { return ''; }
+    })();
+
+    function nada() {}
+
+    function pideRequire(cb) {
+        if (typeof require === 'function') { cb(require, nada); return; }
+        if (window.NSFT_Require) { window.NSFT_Require.get(cb); return; }
+        if (!BASE) { cb(null, nada); return; }
+        var s = document.createElement('script');
+        s.src = BASE + 'scripts/modules/_shared/nsft_require_prestado.js';
+        s.onload = function () {
+            this.remove();
+            if (window.NSFT_Require) window.NSFT_Require.get(cb); else cb(null, nada);
+        };
+        s.onerror = function () { this.remove(); cb(null, nada); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
     var MAX_CADENA = 40000;
     var MAX_FILAS = 500;
     var MAX_PROF = 6;
@@ -15,8 +38,13 @@
         if (event.source !== window) return;
         var d = event.data;
         if (!d || typeof d !== 'object' || d.dest !== FETCHER_DEST) return;
-        if (d.type === 'run') ejecutar(d.payload || {});
-        else if (d.type === 'modules') sondearModulos(d.payload || {});
+        if (d.type === 'run') {
+            var pr = d.payload || {};
+            pideRequire(function (req, release) { ejecutar(pr, req, release); });
+        } else if (d.type === 'modules') {
+            var pm = d.payload || {};
+            pideRequire(function (req, release) { sondearModulos(pm, req, release); });
+        }
         else if (d.type === 'check') revisar(d.payload || {});
         else if (d.type === 'types') {
             var pt = d.payload || {};
@@ -166,12 +194,13 @@
         return { nombres: out.sort(), args: args };
     }
 
-    function sondearModulos(p) {
+    function sondearModulos(p, require, release) {
+        release = release || nada;
         var lista = Array.isArray(p.list) ? p.list : [];
         var ok = [], no = [], pendientes = lista.length;
         var members = {}, subs = {};
         var ss1 = sondearSs1();
-        if (!pendientes) { responde('modules', { ok: [], no: [], members: {}, subs: {}, ss1: ss1.nombres, ss1args: ss1.args, token: p.token }); return; }
+        if (!pendientes) { release(); responde('modules', { ok: [], no: [], members: {}, subs: {}, ss1: ss1.nombres, ss1args: ss1.args, token: p.token }); return; }
         lista.forEach(function (m) {
             var cerrado = false;
             function fin(donde, mod) {
@@ -184,7 +213,7 @@
                     subs[m] = e.s;
                 }
                 if (--pendientes === 0) {
-                    responde('modules', { ok: ok.sort(), no: no.sort(), members: members, subs: subs, ss1: ss1.nombres, ss1args: ss1.args, token: p.token });
+                    release(); responde('modules', { ok: ok.sort(), no: no.sort(), members: members, subs: subs, ss1: ss1.nombres, ss1args: ss1.args, token: p.token });
                 }
             }
             try {
@@ -291,17 +320,19 @@
         }
     }
 
-    function ejecutar(p) {
+    function ejecutar(p, require, release) {
+        release = release || nada;
+        function fin(tipo, datos) { release(); responde(tipo, datos); }
         var codigo = String(p.code || '');
         var token = p.token;
         var previos = Array.isArray(p.preload) ? p.preload : [];
 
         if (!codigo.trim()) {
-            responde('result', { token: token, logs: [], value: undefined, error: null, ms: 0 });
+            fin('result', { token: token, logs: [], value: undefined, error: null, ms: 0 });
             return;
         }
 
-        cargaPrevios(previos, function (mods, fallidos) {
+        cargaPrevios(previos, require, function (mods, fallidos) {
             var logs = [];
             var ctx = { base: null, userStart: 4, pilas: 0 };
             function marca(err) {
@@ -312,6 +343,10 @@
 
             var nombres = Object.keys(mods);
             var valores = nombres.map(function (n) { return mods[n]; });
+            if (typeof require === 'function' && typeof window.require !== 'function' && nombres.indexOf('require') < 0) {
+                nombres.push('require');
+                valores.push(require);
+            }
 
             var codigoExpr = codigo.replace(/[;\s]+$/, '');
 
@@ -337,7 +372,7 @@
                     }
                 } catch (e) {
                     restaurar();
-                    responde('result', {
+                    fin('result', {
                         token: token, logs: logs, value: undefined,
                         error: describeError(e, 'sintaxis', ctx), ms: 0, missing: fallidos
                     });
@@ -350,7 +385,7 @@
                 p2 = fn.apply(window, valores.concat([marca]));
             } catch (e) {
                 restaurar();
-                responde('result', {
+                fin('result', {
                     token: token, logs: logs, value: undefined,
                     error: describeError(e, 'ejecucion', ctx), ms: Date.now() - t0, missing: fallidos
                 });
@@ -359,13 +394,13 @@
 
             Promise.resolve(p2).then(function (v) {
                 restaurar();
-                responde('result', {
+                fin('result', {
                     token: token, logs: logs, value: serializa(v, 0),
                     error: null, ms: Date.now() - t0, missing: fallidos
                 });
             }, function (e) {
                 restaurar();
-                responde('result', {
+                fin('result', {
                     token: token, logs: logs, value: undefined,
                     error: describeError(e, 'ejecucion', ctx), ms: Date.now() - t0, missing: fallidos
                 });
@@ -373,7 +408,7 @@
         });
     }
 
-    function cargaPrevios(lista, cb) {
+    function cargaPrevios(lista, require, cb) {
         var mods = {}, fallidos = [];
         if (!lista.length || typeof require !== 'function') { cb(mods, fallidos); return; }
         var pendientes = lista.length;

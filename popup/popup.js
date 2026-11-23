@@ -185,6 +185,17 @@ document.querySelectorAll("[data-i18n-title]").forEach(el => {
     }
 });
 
+(function rateLinkPorNavegador() {
+    let esFirefox = false;
+    try { esFirefox = chrome.runtime.getURL('').startsWith('moz-extension:'); } catch (e) { }
+    if (!esFirefox) return;
+    const a = document.getElementById('rateLink');
+    if (!a) return;
+    a.href = 'https://addons.mozilla.org/firefox/addon/netsuite-full-tools/';
+    const msg = chrome.i18n.getMessage('rateStoreTitleFirefox');
+    if (msg) a.setAttribute('title', msg);
+})();
+
 (function renderPopupVersion() {
     let version = '';
     try { version = chrome.runtime.getManifest().version || ''; } catch (e) { }

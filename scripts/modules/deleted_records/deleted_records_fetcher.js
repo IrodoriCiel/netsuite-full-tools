@@ -29,7 +29,7 @@
 
     function runSql(spec, cb) {
         if (!window.NSFT_SQL) { cb({ code: 'stale' }, null); return; }
-        window.NSFT_SQL.run(spec, cb);
+        window.NSFT_SQL.run(Object.assign({ borrowRequire: true }, spec), cb);
     }
 
     function lit(v) {

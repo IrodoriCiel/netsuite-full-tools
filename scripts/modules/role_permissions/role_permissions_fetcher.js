@@ -30,7 +30,7 @@
         return new Promise(function (resolve) {
             if (!T) { resolve({ error: 'SuiteQL transport unavailable', rows: [] }); return; }
             try {
-                T.run(spec, function (err, rows) {
+                T.run(Object.assign({ borrowRequire: true }, spec), function (err, rows) {
                     resolve(err ? { error: (err && (err.message || err.code)) || 'query', rows: [] } : { rows: rows || [] });
                 });
             } catch (e) {
@@ -54,12 +54,23 @@
         const claves = (Array.isArray(p.keys) ? p.keys : []).map(String).filter(function (k) { return RX_CLAVE.test(k); }).slice(0, 30);
         const falsa = RX_CLAVE.test(String(p.fake || '')) ? String(p.fake) : 'NSFT_NOT_A_PERMISSION_ZZ';
 
-        if (typeof require === 'undefined') { reply(d, { error: 'norequire' }); return; }
+        conTransporte(function (T0) {
+            const conReq = (typeof require === 'function')
+                ? function (fn) { fn(require, function () {}); }
+                : (T0 && T0.borrow) ? T0.borrow : function (fn) { fn(null, function () {}); };
+            conReq(function (req, release) {
+                if (typeof req !== 'function') { reply(d, { error: 'norequire' }); return; }
+                leeRol(d, req, release, claves, falsa);
+            });
+        });
+    }
+
+    function leeRol(d, req, release, claves, falsa) {
         try {
-            require(['N/runtime'], function (runtime) {
+            req(['N/runtime'], function (runtime) {
                 let u = null;
                 try { u = runtime.getCurrentUser(); } catch (e) { u = null; }
-                if (!u) { reply(d, { error: 'nouser' }); return; }
+                if (!u) { release(); reply(d, { error: 'nouser' }); return; }
 
                 const niveles = {};
                 claves.forEach(function (k) { niveles[k] = nivel(u, k); });
@@ -100,6 +111,7 @@
                             if (k && row.nombre) nombres[k] = String(row.nombre);
                         });
                         const filaRol = (r[1].rows || [])[0];
+                        release();
                         reply(d, {
                             levels: niveles,
                             control: control,
@@ -110,9 +122,11 @@
                     });
                 });
             }, function () {
+                release();
                 reply(d, { error: 'noruntime' });
             });
         } catch (e) {
+            release();
             reply(d, { error: 'noruntime' });
         }
     }
