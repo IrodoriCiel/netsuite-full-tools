@@ -367,7 +367,7 @@
         if (dep) casa.push('sd.audience IN (SELECT d.audience FROM audiencedepartmentmap d WHERE d.department = ' + dep + ')');
 
         const armar = (conGrupo) => [
-            'SELECT sd.primarykey AS deployment_id, CASE',
+            'SELECT sd.primarykey AS deployment_id, s.id AS script_id, s.scripttype AS script_type, CASE',
             "  WHEN s.isinactive = 'T' THEN 'INACTIVE'",
             "  WHEN sd.isdeployed = 'F' THEN 'UNDEPLOYED'",
             "  WHEN sd.status = 'TESTING' AND (s.owner IS NULL OR s.owner <> " + me + ") THEN 'TESTING'",
@@ -393,14 +393,76 @@
         T.run(principal, function (err, rows) {
             if (err) { sendMessageToExtension('runs_error', err.message || err.code || 'query'); return; }
             const map = {};
+            const clientes = new Set();
             (rows || []).forEach((r) => {
                 const id = r.deployment_id != null ? r.deployment_id : r.DEPLOYMENT_ID;
-                if (id != null) map[String(id)] = String(r.runs || r.RUNS || '');
+                const runs = String(r.runs || r.RUNS || '');
+                if (id != null) map[String(id)] = runs;
+                const st = String(r.script_type || r.SCRIPT_TYPE || '').toUpperCase();
+                const sid = r.script_id != null ? r.script_id : r.SCRIPT_ID;
+                if (runs === 'RUNS' && st === 'CLIENT' && sid != null) clientes.add(String(sid));
             });
             let yo = '';
             try { yo = ctx && typeof ctx.getName === 'function' ? String(ctx.getName() || '') : ''; } catch (e) { yo = ''; }
-            sendMessageToExtension('runs_success', null, map, { me: yo });
+            limiteClientes(tipo, clientes.size, ctx, function (limite) {
+                sendMessageToExtension('runs_success', null, map, { me: yo, limite: limite });
+            });
         });
+    }
+
+    function limiteClientes(tipo, cuantos, ctx, listo) {
+        const out = { tipo: tipo, sinLimite: null, orden: null };
+        let hecho = false;
+        const tope = setTimeout(function () { fin(); }, 15000);
+        const fin = function () { if (!hecho) { hecho = true; clearTimeout(tope); listo(out); } };
+
+        const conPref = function (v) {
+            out.sinLimite = v === true || v === 'T' ? true : (v === false || v === 'F' ? false : null);
+            if (out.sinLimite === true || cuantos <= 10) { fin(); return; }
+            leeOrden(tipo, function (orden) { out.orden = orden; fin(); });
+        };
+
+        if (typeof require === 'function') {
+            try {
+                require(['N/runtime'], function (rt) {
+                    let v = null;
+                    try { v = rt.getCurrentUser().getPreference({ name: 'REMOVECLIENTGOVERNANCELIMIT' }); } catch (e) { v = null; }
+                    conPref(v);
+                }, function () { conPref(null); });
+                return;
+            } catch (e) { }
+        }
+        let v = null;
+        try { v = ctx && typeof ctx.getPreference === 'function' ? ctx.getPreference('REMOVECLIENTGOVERNANCELIMIT') : null; } catch (e) { v = null; }
+        conPref(v);
+    }
+
+    function leeOrden(tipo, listo) {
+        let ctl = null;
+        try { ctl = new AbortController(); } catch (e) { ctl = null; }
+        const plazo = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { } }, 10000);
+        fetch('/app/common/scripting/scriptedrecord.nl?id=' + encodeURIComponent(String(tipo || '').toUpperCase()), {
+            credentials: 'same-origin',
+            signal: ctl ? ctl.signal : undefined
+        }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+            clearTimeout(plazo);
+            if (!html) { listo(null); return; }
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const ids = [];
+            let vista = false;
+            ['client_splits', 'clientlocalized_splits'].forEach(function (tid) {
+                const t = doc.getElementById(tid);
+                if (!t) return;
+                vista = true;
+                t.querySelectorAll('tr:not(.uir-machine-headerrow)').forEach(function (tr) {
+                    if (tr.querySelectorAll('td').length < 2) return;
+                    const a = tr.querySelector('a[href]');
+                    const m = a ? String(a.getAttribute('href') || '').match(/[?&]id=(\d+)/) : null;
+                    if (m && ids.indexOf(m[1]) < 0) ids.push(m[1]);
+                });
+            });
+            listo(vista ? ids : null);
+        }).catch(function () { clearTimeout(plazo); listo(null); });
     }
 
     function handleCustomList(custListId) {

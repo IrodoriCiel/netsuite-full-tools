@@ -906,14 +906,30 @@
         }
 
         handleEnterOrTabKey() {
-            const idx = this.nsDropdown.indexOnDeck || 0;
+            const idx = this.indiceElegible();
+            if (idx < 0) return;
             this.nsDropdown.setAndClose(idx);
+        }
+
+        indiceElegible() {
+            const marcada = this.nsDropdown.indexOnDeck || 0;
+            const opt = this.options[marcada];
+            if (opt && !opt.hidden) return marcada;
+            return this.options.findIndex(o => !o.hidden);
         }
 
 
 
         handleArrowKey(key) {
             const currentIdx = this.nsDropdown.indexOnDeck || 0;
+
+            const actual = this.options[currentIdx];
+            if (actual && actual.hidden) {
+                const primera = this.options.findIndex(o => !o.hidden);
+                if (primera >= 0) this.nsDropdown.respondToArrow(primera - currentIdx);
+                return;
+            }
+
             if (currentIdx == 0 && key == "ArrowUp") return;
 
             let nextIdx = (key == "ArrowDown") ? currentIdx + 1 : currentIdx - 1;

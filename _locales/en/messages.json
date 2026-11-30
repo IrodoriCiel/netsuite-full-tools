@@ -9580,7 +9580,13 @@
     "message": "In testing: only runs for its owner ($1)"
   },
   "sr_runs_r_maxed": {
-    "message": "Over the limit of 10 client scripts per record type"
+    "message": "Over the 10 client script limit: it comes after the first 10 in Scripted Records"
+  },
+  "sr_limit_notice": {
+    "message": "$1 client scripts run for you, and NetSuite only runs the first 10 in the Scripted Records order unless the account removes the limit in General Preferences. That order could not be read, so none is marked as left out."
+  },
+  "sr_limit_open": {
+    "message": "See the order in Scripted Records"
   },
   "sr_runs_r_audience": {
     "message": "You are not in its audience"
@@ -14883,19 +14889,7 @@
     "message": "Highlights since your last version:"
   },
   "un_hl_1": {
-    "message": "The **AI Assistant** decides per account whether it can propose record changes, and in **production** it only does if you enable it in that account."
-  },
-  "un_hl_2": {
-    "message": "The **Tools** menu also shows up on the **home dashboard**, in the Personalize and Layout bar, and on **lists**."
-  },
-  "un_hl_3": {
-    "message": "**Backup SuiteScripts to GitHub** connects with one button: sign in to GitHub and pick or create the repository right in the window, no tokens. Each backup is a single commit, you can tick single files and leave out bundle scripts with «Only mine»."
-  },
-  "un_hl_4": {
-    "message": "**Export Search** works from any page: pick the saved search from a searchable list and, if you want to edit it, open it from the window itself."
-  },
-  "un_hl_5": {
-    "message": "Fixes: the **AI Assistant** now applies the changes you confirm, the tools that run queries work from the home dashboard without REST Web Services, **Backup SuiteScripts to GitHub** shows in your language and leaves no files out, and **Export Search**, **Load in console** and **PDF template** autocomplete work again. More details in the changelog."
+    "message": "Fixes: **View Record Scripts** no longer marks client scripts as over the 10 limit when the account has it removed, and when the limit applies, it points out the ones that are really left out according to the Scripted Records order; and in the **Search Fields Finder**, Enter after filtering picks the first result instead of leaving the field empty. More details in the changelog."
   },
   "un_thanks": {
     "message": "Thanks to everyone who reports bugs and suggests improvements. Write from the envelope ✉ in the popup — and follow each report's progress right there."
@@ -15246,6 +15240,24 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Added «Allow Changes» to View Record Object to edit body and sublist values and save the record."
+  },
+  "cl_ver_8_2_1": {
+    "message": "v8.2.1"
+  },
+  "cl_date_8_2_1": {
+    "message": "2026-11-30"
+  },
+  "cl_8_2_1_sr_limite_title": {
+    "message": "Client script limit in View Record Scripts"
+  },
+  "cl_8_2_1_sr_limite_desc": {
+    "message": "Fixed View Record Scripts marking client scripts as over the 10 limit even when the account had removed it, or marking the wrong ones."
+  },
+  "cl_8_2_1_sff_intro_title": {
+    "message": "Enter in the Search Fields Finder"
+  },
+  "cl_8_2_1_sff_intro_desc": {
+    "message": "Fixed pressing Enter after filtering in the Search Fields Finder leaving the field empty instead of picking the first result."
   },
   "cl_ver_8_2_0": {
     "message": "v8.2.0"

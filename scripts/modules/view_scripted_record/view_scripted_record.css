@@ -1254,6 +1254,20 @@
 .nsft-modal.nsft-scripted-rec-modal .nsft-scripted-rec-tab-content > .nsft-scripted-rec-card { margin: 12px; }
 .nsft-modal.nsft-scripted-rec-modal .nsft-scripted-rec-tab-content > .nsft-vacio { margin: 12px; }
 .nsft-sr-lista { display: flex; flex-direction: column; padding-bottom: 4px; }
+.nsft-sr-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 8px 14px 2px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--nsft-sr-old-bg);
+    color: var(--nsft-sr-old-tx);
+    font-size: 12px;
+    line-height: 17px;
+}
+.nsft-sr-aviso svg { flex: none; margin-top: 3px; }
+.nsft-sr-aviso a { color: inherit; font-weight: 600; text-decoration: underline; }
 .nsft-sr-grupo { display: flex; align-items: center; gap: 10px; padding: 12px 14px 4px; }
 .nsft-sr-grupo span { color: var(--nsft-w-t3); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .nsft-sr-grupo i { flex: 1; height: 1px; background: var(--nsft-w-div); }

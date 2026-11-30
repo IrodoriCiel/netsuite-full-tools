@@ -9580,7 +9580,13 @@
     "message": "En pruebas: sólo corre para su propietario ($1)"
   },
   "sr_runs_r_maxed": {
-    "message": "Pasa del límite de 10 client scripts por tipo de registro"
+    "message": "Fuera del límite de 10 client scripts: va después de los 10 primeros en Scripted Records"
+  },
+  "sr_limit_notice": {
+    "message": "Te alcanzan $1 client scripts, y NetSuite sólo ejecuta los 10 primeros del orden de Scripted Records salvo que la cuenta quite el límite en Preferencias generales. No se pudo leer ese orden, así que no se marca cuáles quedan fuera."
+  },
+  "sr_limit_open": {
+    "message": "Ver el orden en Scripted Records"
   },
   "sr_runs_r_audience": {
     "message": "No estás en su audiencia"
@@ -14883,19 +14889,7 @@
     "message": "Lo más destacado desde tu última versión:"
   },
   "un_hl_1": {
-    "message": "El **Asistente de IA** decide por cuenta si puede proponer cambios en registros, y en **producción** sólo lo hace si lo activas en esa cuenta."
-  },
-  "un_hl_2": {
-    "message": "El menú **Herramientas** sale también en el **panel de inicio**, en la barra de Personalizar y Diseño, y en las **listas**."
-  },
-  "un_hl_3": {
-    "message": "El **Respaldo de SuiteScripts a GitHub** se conecta con un botón: inicias sesión en GitHub y eliges o creas el repositorio desde la propia ventana, sin tokens. Cada respaldo es un solo commit, puedes marcar archivos sueltos y dejar fuera los de paquetes con «Solo los míos»."
-  },
-  "un_hl_4": {
-    "message": "**Exportar Búsqueda** funciona desde cualquier página: eliges la búsqueda guardada en una lista con buscador y, si quieres editarla, la abres desde la propia ventana."
-  },
-  "un_hl_5": {
-    "message": "Arreglos: el **Asistente de IA** ya aplica los cambios que confirmas, las herramientas que consultan funcionan desde el panel de inicio sin REST Web Services, el **Respaldo de SuiteScripts a GitHub** sale en tu idioma y no deja archivos fuera, y **Exportar Búsqueda**, **Cargar en consola** y el autocompletado de **plantillas PDF** vuelven a funcionar. Más detalles en el changelog."
+    "message": "Arreglos: **Ver Scripts del Registro** ya no marca client scripts como fuera del límite de 10 cuando la cuenta lo tiene quitado, y si lo tiene, señala los que de verdad quedan fuera según el orden de Scripted Records; y en el **Buscador de Campos de Búsqueda**, Intro tras filtrar elige el primer resultado en vez de dejar el campo vacío. Más detalles en el changelog."
   },
   "un_thanks": {
     "message": "Gracias a quienes reportan errores y proponen mejoras. Escribe desde el sobre ✉ del popup — y ahí mismo puedes seguir el avance de cada reporte."
@@ -15243,6 +15237,24 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Se agregó «Permitir cambios» en Ver Objeto para editar valores del cuerpo y de las sublistas y guardar el registro."
+  },
+  "cl_ver_8_2_1": {
+    "message": "v8.2.1"
+  },
+  "cl_date_8_2_1": {
+    "message": "2026-11-30"
+  },
+  "cl_8_2_1_sr_limite_title": {
+    "message": "Límite de client scripts en Ver Scripts del Registro"
+  },
+  "cl_8_2_1_sr_limite_desc": {
+    "message": "Se arregló que Ver Scripts del Registro marcara client scripts fuera del límite de 10 aunque la cuenta lo hubiera quitado, o marcara los que no eran."
+  },
+  "cl_8_2_1_sff_intro_title": {
+    "message": "Intro en el Buscador de Campos de Búsqueda"
+  },
+  "cl_8_2_1_sff_intro_desc": {
+    "message": "Se arregló que pulsar Intro tras filtrar en el Buscador de Campos de Búsqueda dejara el campo vacío en vez de elegir el primer resultado."
   },
   "cl_ver_8_2_0": {
     "message": "v8.2.0"

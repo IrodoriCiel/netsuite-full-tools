@@ -877,6 +877,24 @@
     }
     const srVisibles = (tab) => ((_sr.datos && _sr.datos[tab]) || []).filter((s) => srPasa(tab, s));
 
+    function srLimiteClient(lista) {
+        const nada = { sobran: null, aviso: 0 };
+        if (!_srRunsMap) return nada;
+        const corren = [];
+        lista.forEach((s) => {
+            if (srUp(s.status) === 'NOTSCHEDULED') return;
+            if (_srRunsMap[String(s.deploymentId)] !== 'RUNS') return;
+            const id = String(s.scriptId || '');
+            if (id && corren.indexOf(id) < 0) corren.push(id);
+        });
+        const lim = _srLimite || {};
+        if (lim.sinLimite === true || corren.length <= 10) return nada;
+        const orden = Array.isArray(lim.orden) ? lim.orden.map(String) : null;
+        if (!orden || corren.some((id) => orden.indexOf(id) < 0)) return { sobran: null, aviso: corren.length };
+        const dentro = new Set(orden.filter((id) => corren.indexOf(id) >= 0).slice(0, 10));
+        return { sobran: new Set(corren.filter((id) => !dentro.has(id))), aviso: 0 };
+    }
+
     function srVeredictos(tab) {
         const lista = (_sr.datos && _sr.datos[tab]) || [];
         const out = new Map();
@@ -895,13 +913,13 @@
             });
             return out;
         }
-        let clientes = 0;
+        const sobran = tab === 1 ? srLimiteClient(lista).sobran : null;
         lista.forEach((s) => {
             const est = srUp(s.status);
             if (est === 'NOTSCHEDULED') { out.set(s, { corre: false, mt: 'off', por: srEstadoTxt(est) }); return; }
             if (_srRunsMap === undefined) { out.set(s, { corre: null, espera: true }); return; }
             let code = _srRunsMap ? (_srRunsMap[String(s.deploymentId)] || '') : '';
-            if (code === 'RUNS' && tab === 1 && ++clientes > 10) code = 'MAXED';
+            if (code === 'RUNS' && sobran && sobran.has(String(s.scriptId || ''))) code = 'MAXED';
             if (!code) { out.set(s, { corre: null, mt: 'info', por: srT('sr_runs_unknown', 'Could not be checked') }); return; }
             if (code === 'RUNS') {
                 out.set(s, srUp(s.status) === 'TESTING'
@@ -916,7 +934,7 @@
                 por: code === 'INACTIVE' ? srT('sr_runs_r_inactive', 'The script is inactive')
                     : code === 'UNDEPLOYED' ? srT('sr_runs_r_undeployed', 'Not deployed')
                     : code === 'TESTING' ? srT('sr_runs_r_testing', 'In testing: only runs for its owner ($1)', [s.owner || '—'])
-                    : code === 'MAXED' ? srT('sr_runs_r_maxed', 'Over the limit of 10 client scripts per record type')
+                    : code === 'MAXED' ? srT('sr_runs_r_maxed', 'Over the 10 client script limit: it comes after the first 10 in Scripted Records')
                     : srT('sr_runs_r_audience', 'You are not in its audience')
             });
         });
@@ -1018,7 +1036,21 @@
             }
             html += no.map((s) => srFila(tab, s, ver.get(s))).join('');
         }
-        cont.innerHTML = '<div class="nsft-sr-lista">' + html + '</div>';
+        cont.innerHTML = srAvisoLimite(tab) + '<div class="nsft-sr-lista">' + html + '</div>';
+    }
+
+    function srAvisoLimite(tab) {
+        if (tab !== 1 || !_sr.datos) return '';
+        const n = srLimiteClient(_sr.datos[1] || []).aviso;
+        if (!n) return '';
+        const tipo = _srLimite && _srLimite.tipo ? String(_srLimite.tipo).toUpperCase() : '';
+        const enlace = tipo
+            ? ' <a href="/app/common/scripting/scriptedrecord.nl?id=' + encodeURIComponent(tipo) + '" target="_blank" rel="noopener">'
+                + escapeHtml(srT('sr_limit_open', 'See the order in Scripted Records')) + '</a>'
+            : '';
+        return '<div class="nsft-sr-aviso" role="note">' + SR_ICO_INFO + '<span>'
+            + escapeHtml(srT('sr_limit_notice', '$1 client scripts run for you, and NetSuite only runs the first 10 in the Scripted Records order unless the account removes the limit in General Preferences. That order could not be read, so none is marked as left out.', [String(n)]))
+            + enlace + '</span></div>';
     }
 
     function srPintaFiltros() {
@@ -1271,6 +1303,7 @@
     function loadRecordData() {
         _srLoaded = true;
         _srRunsMap = undefined;
+        _srLimite = null;
         injectFetcher();
     }
 
@@ -1320,9 +1353,11 @@
     }
 
     let _srRunsMap;
+    let _srLimite = null;
 
-    function renderRunsForMe(map, yo) {
+    function renderRunsForMe(map, yo, limite) {
         _srRunsMap = map;
+        _srLimite = limite || null;
         if (yo) _sr.yo = String(yo).replace(/\s+/g, ' ').trim();
         srPinta();
     }
@@ -1347,7 +1382,7 @@
             return;
         }
         if (message.type === 'runs_success') {
-            renderRunsForMe(message.data || {}, message.me || '');
+            renderRunsForMe(message.data || {}, message.me || '', message.limite || null);
             return;
         }
         if (message.type === 'runs_error') {
