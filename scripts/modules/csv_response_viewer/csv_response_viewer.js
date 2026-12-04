@@ -180,8 +180,8 @@
                 <div class="nsft-csv-response-footer" id="${IDS.FOOTER}">
                     <button type="button" id="${IDS.REFRESH}" class="nsft-csvrv-btn is-ghost">${icono('refresh')}<span>${escapeHtml(t('csvRvRefresh', 'Refresh'))}</span></button>
                     <span class="nsft-csvrv-foot-right">
-                        <button type="button" id="${IDS.DL_ALL}" class="nsft-csvrv-btn is-sec">${icono('download')}<span>${escapeHtml(t('csvRvDlAll', 'Download full CSV'))}</span></button>
-                        <button type="button" id="${IDS.DL_ERR}" class="nsft-csvrv-btn is-pri" hidden>${icono('fileWarn')}<span></span></button>
+                        <button type="button" id="${IDS.DL_ALL}" class="nsft-csvrv-btn is-sec" title="${escapeAttr(t('csvRvDlAllTitle', 'Every row, with the error message of each one'))}">${icono('download')}<span>${escapeHtml(t('csvRvDlAll', 'Download full CSV'))}</span></button>
+                        <button type="button" id="${IDS.DL_ERR}" class="nsft-csvrv-btn is-pri" title="${escapeAttr(t('csvRvDlErrorsTitle', 'Only the rows with errors, without the error column: ready to import again'))}" hidden>${icono('fileWarn')}<span></span></button>
                     </span>
                 </div>
             </div>`;
@@ -714,7 +714,7 @@
     function descarga(soloErrores) {
         try {
             deriva();
-            const cols = columnas();
+            const cols = soloErrores ? columnas() : vista.header.map((_, i) => i);
             const recs = soloErrores ? vista.errRecs : vista.records;
             const filas = [cols.map((i) => vista.header[i])].concat(recs.map((r) => cols.map((i) => r.v[i])));
             const csv = Papa.unparse(filas, { delimiter: vista.delimiter });

@@ -11048,6 +11048,12 @@
   "csvRvDlAll": {
     "message": "Download full CSV"
   },
+  "csvRvDlAllTitle": {
+    "message": "Every row, with the error message of each one"
+  },
+  "csvRvDlErrorsTitle": {
+    "message": "Only the rows with errors, without the error column: ready to import again"
+  },
   "csvRvDlErrorsOne": {
     "message": "Download 1 row with errors"
   },
@@ -14889,7 +14895,7 @@
     "message": "Highlights since your last version:"
   },
   "un_hl_1": {
-    "message": "Fixes: **View Record Scripts** no longer marks client scripts as over the 10 limit when the account has it removed, and when the limit applies, it points out the ones that are really left out according to the Scripted Records order; and in the **Search Fields Finder**, Enter after filtering picks the first result instead of leaving the field empty. More details in the changelog."
+    "message": "**Download full CSV**, in the **CSV response viewer**, now includes each row's error message; the rows-with-errors download still leaves that column out, ready to import again."
   },
   "un_thanks": {
     "message": "Thanks to everyone who reports bugs and suggests improvements. Write from the envelope ✉ in the popup — and follow each report's progress right there."
@@ -15240,6 +15246,18 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Added «Allow Changes» to View Record Object to edit body and sublist values and save the record."
+  },
+  "cl_ver_8_2_2": {
+    "message": "v8.2.2"
+  },
+  "cl_date_8_2_2": {
+    "message": "2026-12-04"
+  },
+  "cl_8_2_2_csvrv_errores_title": {
+    "message": "Error message in the viewer's full CSV"
+  },
+  "cl_8_2_2_csvrv_errores_desc": {
+    "message": "Added each row's error message to «Download full CSV» in the CSV response viewer."
   },
   "cl_ver_8_2_1": {
     "message": "v8.2.1"

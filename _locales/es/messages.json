@@ -11048,6 +11048,12 @@
   "csvRvDlAll": {
     "message": "Descargar CSV completo"
   },
+  "csvRvDlAllTitle": {
+    "message": "Todas las filas, con el mensaje de error de cada una"
+  },
+  "csvRvDlErrorsTitle": {
+    "message": "Sólo las filas con error, sin la columna de error: listas para volver a importar"
+  },
   "csvRvDlErrorsOne": {
     "message": "Descargar 1 fila con error"
   },
@@ -14889,7 +14895,7 @@
     "message": "Lo más destacado desde tu última versión:"
   },
   "un_hl_1": {
-    "message": "Arreglos: **Ver Scripts del Registro** ya no marca client scripts como fuera del límite de 10 cuando la cuenta lo tiene quitado, y si lo tiene, señala los que de verdad quedan fuera según el orden de Scripted Records; y en el **Buscador de Campos de Búsqueda**, Intro tras filtrar elige el primer resultado en vez de dejar el campo vacío. Más detalles en el changelog."
+    "message": "**Descargar CSV completo**, en el **Visor de respuesta CSV**, incluye ya el mensaje de error de cada fila; la descarga de las filas con error sigue sin esa columna, lista para volver a importar."
   },
   "un_thanks": {
     "message": "Gracias a quienes reportan errores y proponen mejoras. Escribe desde el sobre ✉ del popup — y ahí mismo puedes seguir el avance de cada reporte."
@@ -15237,6 +15243,18 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Se agregó «Permitir cambios» en Ver Objeto para editar valores del cuerpo y de las sublistas y guardar el registro."
+  },
+  "cl_ver_8_2_2": {
+    "message": "v8.2.2"
+  },
+  "cl_date_8_2_2": {
+    "message": "2026-12-04"
+  },
+  "cl_8_2_2_csvrv_errores_title": {
+    "message": "Mensaje de error en el CSV completo del visor"
+  },
+  "cl_8_2_2_csvrv_errores_desc": {
+    "message": "Se agregó el mensaje de error de cada fila a «Descargar CSV completo» del visor de respuesta CSV."
   },
   "cl_ver_8_2_1": {
     "message": "v8.2.1"
