@@ -14895,7 +14895,7 @@
     "message": "Highlights since your last version:"
   },
   "un_hl_1": {
-    "message": "**Download full CSV**, in the **CSV response viewer**, now includes each row's error message; the rows-with-errors download still leaves that column out, ready to import again."
+    "message": "Fixes in the **Search Fields Finder**: it opens clean on every line, without the text from the previous search, which could leave the list empty when inserting a column; it no longer disappears after picking a related field; and names keep their spaces when your search is highlighted. More details in the changelog."
   },
   "un_thanks": {
     "message": "Thanks to everyone who reports bugs and suggests improvements. Write from the envelope ✉ in the popup — and follow each report's progress right there."
@@ -15246,6 +15246,30 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Added «Allow Changes» to View Record Object to edit body and sublist values and save the record."
+  },
+  "cl_ver_8_2_3": {
+    "message": "v8.2.3"
+  },
+  "cl_date_8_2_3": {
+    "message": "2026-12-08"
+  },
+  "cl_8_2_3_sff_limpio_title": {
+    "message": "The Search Fields Finder opens clean on every line"
+  },
+  "cl_8_2_3_sff_limpio_desc": {
+    "message": "Fixed the Search Fields Finder keeping the text from the previous line, which could leave the list empty."
+  },
+  "cl_8_2_3_sff_relacionado_title": {
+    "message": "The Search Fields Finder stays after picking a related field"
+  },
+  "cl_8_2_3_sff_relacionado_desc": {
+    "message": "Fixed the Search Fields Finder disappearing from the list after picking a related field."
+  },
+  "cl_8_2_3_sff_espacios_title": {
+    "message": "Spaces in Search Fields Finder names"
+  },
+  "cl_8_2_3_sff_espacios_desc": {
+    "message": "Fixed field names losing the spaces next to the highlighted text in the Search Fields Finder."
   },
   "cl_ver_8_2_2": {
     "message": "v8.2.2"

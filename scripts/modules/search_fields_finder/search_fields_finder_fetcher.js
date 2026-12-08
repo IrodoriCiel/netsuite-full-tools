@@ -213,6 +213,21 @@
 
             if (!this.nsDropdown.div) this.nsDropdown.buildDiv();
 
+            this.escucharPanel();
+            this.setDropdownWidth();
+            this.enableMultiSelectIfAvailable();
+            this.configureFieldClickHandler();
+            this.prepararAlAbrir();
+            this.prepareDropdownOptions();
+            this.addFieldFinderFilterElements();
+
+            this.configureAutoFocusOnTextBox();
+            this.setupVisibilityObserver();
+
+            this.nsDropdown.div.fieldFinderLoaded = true;
+        }
+
+        escucharPanel() {
             const handler = (e) => this.handlePluginClick(e);
 
             this.nsDropdown.div.addEventListener("mousedown", handler);
@@ -221,17 +236,6 @@
                 e.stopPropagation();
             });
             this.nsDropdown.div.addEventListener("pointerdown", handler);
-
-            this.setDropdownWidth();
-            this.enableMultiSelectIfAvailable();
-            this.configureFieldClickHandler();
-            this.prepareDropdownOptions();
-            this.addFieldFinderFilterElements();
-
-            this.configureAutoFocusOnTextBox();
-            this.setupVisibilityObserver();
-
-            this.nsDropdown.div.fieldFinderLoaded = true;
         }
 
         enableMultiSelectIfAvailable() {
@@ -339,6 +343,32 @@
             if (arrow) arrow.addEventListener("click", handleClick);
         }
 
+        prepararAlAbrir() {
+            const dd = this.nsDropdown;
+            const abrir = dd.open;
+            if (typeof abrir !== "function") return;
+            dd.open = (...args) => {
+                if (!dd.isOpen) {
+                    try {
+                        if (!dd.div) dd.buildDiv();
+                        if (!dd.div.fieldFinderLoaded) {
+                            this.escucharPanel();
+                            this.softReload();
+                        }
+                        if (this.hayFiltro()) this.reset();
+                    } catch (err) {
+                        console.error("NSFT: search_fields_finder", err);
+                    }
+                }
+                return abrir.apply(dd, args);
+            };
+        }
+
+        hayFiltro() {
+            return !!(this.searchInputField.value || this.dataTypeFilterValue ||
+                Object.values(this.fieldTypeStatus).some(Boolean));
+        }
+
         createFilterButton(id, text) {
             const btn = document.createElement("button");
             btn.setAttribute("onpointerdown", "event.preventDefault();");
@@ -372,7 +402,7 @@
             this._focusInterval = setInterval(() => {
                 attempts++;
 
-                if (this.nsDropdown.div.style.display === 'none') {
+                if (!this.nsDropdown.div || this.nsDropdown.div.style.display === 'none') {
                     clearInterval(this._focusInterval);
                     this._focusInterval = null;
                     return;

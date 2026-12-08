@@ -190,6 +190,7 @@ select.nsft-ff-datatype-select:hover {
 }
 
 .nsft-ff-option:nth-child(1) {
+    display: block;
     font-size: 13px !important;
     color: #111;
     font-weight: 500 !important;

@@ -14895,7 +14895,7 @@
     "message": "Lo más destacado desde tu última versión:"
   },
   "un_hl_1": {
-    "message": "**Descargar CSV completo**, en el **Visor de respuesta CSV**, incluye ya el mensaje de error de cada fila; la descarga de las filas con error sigue sin esa columna, lista para volver a importar."
+    "message": "Arreglos en el **Buscador de Campos de Búsqueda**: se abre limpio en cada línea, sin el texto de la búsqueda anterior, que podía dejar la lista vacía al insertar una columna; ya no desaparece tras elegir un campo relacionado; y los nombres conservan sus espacios al resaltar lo que buscas. Más detalles en el changelog."
   },
   "un_thanks": {
     "message": "Gracias a quienes reportan errores y proponen mejoras. Escribe desde el sobre ✉ del popup — y ahí mismo puedes seguir el avance de cada reporte."
@@ -15243,6 +15243,30 @@
   },
   "cl_8_1_1_ro_editar_desc": {
     "message": "Se agregó «Permitir cambios» en Ver Objeto para editar valores del cuerpo y de las sublistas y guardar el registro."
+  },
+  "cl_ver_8_2_3": {
+    "message": "v8.2.3"
+  },
+  "cl_date_8_2_3": {
+    "message": "2026-12-08"
+  },
+  "cl_8_2_3_sff_limpio_title": {
+    "message": "El Buscador de Campos se abre limpio en cada línea"
+  },
+  "cl_8_2_3_sff_limpio_desc": {
+    "message": "Se arregló que el Buscador de Campos de Búsqueda conservara el texto de la línea anterior, lo que podía dejar la lista vacía."
+  },
+  "cl_8_2_3_sff_relacionado_title": {
+    "message": "El Buscador de Campos sigue tras elegir un campo relacionado"
+  },
+  "cl_8_2_3_sff_relacionado_desc": {
+    "message": "Se arregló que el Buscador de Campos de Búsqueda desapareciera de la lista después de elegir un campo relacionado."
+  },
+  "cl_8_2_3_sff_espacios_title": {
+    "message": "Espacios en los nombres del Buscador de Campos"
+  },
+  "cl_8_2_3_sff_espacios_desc": {
+    "message": "Se arregló que los nombres de los campos perdieran los espacios junto al texto resaltado en el Buscador de Campos de Búsqueda."
   },
   "cl_ver_8_2_2": {
     "message": "v8.2.2"
